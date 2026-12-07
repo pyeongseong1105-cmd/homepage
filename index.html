@@ -4,112 +4,665 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>부동산 거래 플랫폼</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDummy&libraries=places"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #f0f9f7 0%, #e8f7f3 100%); }
+
+        :root {
+            --primary: #0d7377;
+            --secondary: #14a085;
+            --light: #d4f1f4;
+            --dark: #0a5a5e;
+            --bg-light: #f0f9f7;
+            --text-dark: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--bg-light) 0%, #e8f7f3 100%);
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
 
         /* Header */
-        header { background: white; border-bottom: 2px solid #0d7377; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(13, 115, 119, 0.1); }
-        .header-content { max-width: 1400px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-size: 20px; font-weight: 700; color: #0d7377; }
-        .header-nav { display: flex; gap: 30px; align-items: center; }
-        .header-nav a { text-decoration: none; color: #333; font-weight: 500; font-size: 14px; }
-        .header-nav a:hover { color: #0d7377; }
-        .header-btn { padding: 8px 16px; background: #0d7377; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        header {
+            background: white;
+            border-bottom: 2px solid var(--primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(13, 115, 119, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode header {
+            background: #2a2a2a;
+            border-bottom-color: var(--secondary);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .header-nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        body.dark-mode .header-nav a {
+            color: #e0e0e0;
+        }
+
+        .header-nav a:hover {
+            color: var(--primary);
+        }
+
+        .header-btn {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            background: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(13, 115, 119, 0.3);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--primary);
+            transition: transform 0.3s;
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg);
+        }
 
         /* Hero Banner */
-        .hero { background: linear-gradient(135deg, #0d7377 0%, #14a085 100%); color: white; padding: 80px 20px; text-align: center; position: relative; overflow: hidden; }
-        .hero::before { content: ""; position: absolute; top: 0; right: 0; width: 400px; height: 400px; background: rgba(255,255,255,0.15); border-radius: 50%; transform: translate(100px, -100px); }
-        .hero::after { content: ""; position: absolute; bottom: 0; left: 0; width: 300px; height: 300px; background: rgba(255,255,255,0.15); border-radius: 50%; transform: translate(-50px, 50px); }
-        .hero-content { max-width: 1400px; margin: 0 auto; position: relative; z-index: 1; }
-        .hero h1 { font-size: 48px; font-weight: 700; margin-bottom: 15px; line-height: 1.3; }
-        .hero p { font-size: 18px; opacity: 0.95; margin-bottom: 30px; }
-        .hero-cta { display: inline-block; padding: 16px 40px; background: white; color: #0d7377; border: none; border-radius: 50px; cursor: pointer; font-weight: 700; font-size: 16px; transition: transform 0.2s, box-shadow 0.2s; }
-        .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13, 115, 119, 0.3); }
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            animation: slideInDown 0.6s ease;
+        }
+
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            transform: translate(100px, -100px);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            transform: translate(-50px, 50px);
+        }
+
+        .hero-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-bottom: 30px;
+        }
+
+        .hero-cta {
+            display: inline-block;
+            padding: 16px 40px;
+            background: white;
+            color: var(--primary);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .hero-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(13, 115, 119, 0.3);
+        }
 
         /* Tabs */
-        .tabs { max-width: 1400px; margin: 30px auto; padding: 0 20px; display: flex; gap: 10px; }
-        .tab { padding: 12px 24px; background: white; border: 2px solid #d4f1f4; color: #666; cursor: pointer; border-radius: 50px; font-weight: 600; transition: all 0.2s; }
-        .tab.active { background: #0d7377; color: white; border-color: #0d7377; }
-        .tab:hover { border-color: #0d7377; }
+        .tabs {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid var(--light);
+            color: #666;
+            cursor: pointer;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .quick-action {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(13, 115, 119, 0.15);
+        }
+
+        .quick-action i {
+            font-size: 24px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .quick-action span {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 13px;
+        }
 
         /* Filters */
-        .filters-section { max-width: 1400px; margin: 20px auto; padding: 20px; }
-        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(13, 115, 119, 0.08); }
-        .filter-group { display: flex; flex-direction: column; }
-        .filter-group label { font-weight: 600; margin-bottom: 8px; font-size: 14px; color: #333; }
-        .filter-group select { padding: 12px; border: 1px solid #d4f1f4; border-radius: 4px; font-family: inherit; }
-        .sort-controls { display: flex; gap: 10px; }
-        .sort-btn { padding: 10px 16px; background: white; border: 1px solid #d4f1f4; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s; }
-        .sort-btn.active { background: #0d7377; color: white; border-color: #0d7377; }
+        .filters-section {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+        }
 
-        /* Admin Panel */
-        .admin-panel { display: none; }
-        .admin-panel.active { display: block; }
-        .admin-content { max-width: 1400px; margin: 20px auto; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .admin-section { margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #e0e0e0; }
-        .admin-section:last-child { border-bottom: none; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        .form-group { display: flex; flex-direction: column; }
-        .form-group label { font-weight: 600; margin-bottom: 6px; font-size: 13px; }
-        .form-group input, .form-group select, .form-group textarea { padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; }
-        .btn { padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
-        .btn-primary { background: #0d7377; color: white; }
-        .btn-primary:hover { background: #0a5a5e; }
-        .btn-secondary { background: #d4f1f4; color: #333; }
-        .btn-secondary:hover { background: #b8e6eb; }
-        .btn-danger { background: #d32f2f; color: white; }
-        .btn-danger:hover { background: #b71c1c; }
-        .btn-small { padding: 8px 12px; font-size: 12px; }
-        .admin-item { background: #f0f9f7; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #0d7377; }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(13, 115, 119, 0.08);
+            animation: fadeIn 0.4s ease;
+        }
 
-        /* Listings */
-        .listings { max-width: 1400px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
-        .card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
-        .card-image { background: linear-gradient(135deg, rgba(20, 160, 133, 0.7) 0%, rgba(13, 115, 119, 0.7) 100%), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><defs><pattern id="trees" x="0" y="0" width="100" height="200" patternUnits="userSpaceOnUse"><path d="M 30 150 Q 20 120 30 80 Q 40 120 50 150" fill="%23228B22" opacity="0.6"/><path d="M 70 160 Q 55 110 70 60 Q 85 110 100 160" fill="%232d5016" opacity="0.5"/><path d="M 150 155 Q 140 100 150 50 Q 160 100 170 155" fill="%23228B22" opacity="0.6"/><path d="M 220 160 Q 200 110 220 70 Q 240 110 260 160" fill="%232d5016" opacity="0.5"/><path d="M 310 150 Q 300 120 310 80 Q 320 120 330 150" fill="%23228B22" opacity="0.6"/></pattern></defs><rect fill="%234a9d6f" width="400" height="200"/><rect fill="url(%23trees)" width="400" height="200"/></svg>') center/cover; height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 60px; position: relative; overflow: hidden; }
-        .card-badge { position: absolute; top: 12px; right: 12px; background: #d32f2f; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
-        .card-body { padding: 20px; }
-        .card-title { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 8px; }
-        .card-price { font-size: 20px; font-weight: 700; color: #0d7377; margin-bottom: 12px; }
-        .card-location { font-size: 13px; color: #666; margin-bottom: 10px; }
-        .card-specs { font-size: 12px; color: #999; line-height: 1.6; margin-bottom: 15px; }
-        .card-footer { display: flex; gap: 10px; }
-        .card-footer button { flex: 1; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .filter-group select {
+            padding: 12px;
+            border: 1px solid var(--light);
+            border-radius: 4px;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13, 115, 119, 0.1);
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sort-btn {
+            padding: 10px 16px;
+            background: white;
+            border: 1px solid var(--light);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .sort-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Cards */
+        .listings {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: scaleIn 0.4s ease;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .card-image {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><defs><pattern id="trees" x="0" y="0" width="100" height="200" patternUnits="userSpaceOnUse"><path d="M 30 150 Q 20 120 30 80 Q 40 120 50 150" fill="%23228B22" opacity="0.6"/><path d="M 70 160 Q 55 110 70 60 Q 85 110 100 160" fill="%232d5016" opacity="0.5"/></pattern></defs><rect fill="%234a9d6f" width="400" height="200"/><rect fill="url(%23trees)" width="400" height="200"/></svg>') center/cover;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #d32f2f;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-favorite {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-favorite:hover {
+            transform: scale(1.1);
+        }
+
+        .card-favorite.liked {
+            color: #ff4081;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .card-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .card-location {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .card-specs {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .card-rating {
+            font-size: 13px;
+            color: #ff9800;
+            margin-bottom: 10px;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-footer button {
+            flex: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #b8e6eb;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
 
         /* Modal */
-        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 1000; }
-        .modal.active { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: white; padding: 40px; border-radius: 8px; max-width: 700px; width: 95%; max-height: 90vh; overflow-y: auto; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #e0e0e0; padding-bottom: 15px; }
-        .modal-header h2 { font-size: 24px; font-weight: 700; color: #333; }
-        .modal-close { font-size: 32px; cursor: pointer; color: #ccc; background: none; border: none; }
-        .modal-close:hover { color: #333; }
-        .modal-detail { line-height: 1.8; margin-bottom: 25px; }
-        .modal-detail p { margin-bottom: 12px; font-size: 14px; color: #555; }
-        .modal-detail strong { color: #0d7377; font-weight: 700; }
-        .contact-form { background: #f0f9f7; padding: 20px; border-radius: 8px; }
-        .contact-form h3 { margin-bottom: 15px; font-size: 16px; }
-        .contact-form .form-group { margin-bottom: 12px; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
 
-        .reservations { margin-top: 30px; }
-        .reservations h3 { margin-bottom: 15px; font-size: 16px; }
-        .reservation-item { background: #d4f1f4; border-left: 4px solid #0d7377; padding: 15px; margin-bottom: 10px; border-radius: 4px; }
+        .modal.active {
+            display: flex;
+        }
 
-        .estimate-section { background: white; padding: 40px 20px; margin-top: 40px; }
-        .estimate-content { max-width: 1400px; margin: 0 auto; }
-        .estimate-title { font-size: 32px; font-weight: 700; color: #333; text-align: center; margin-bottom: 30px; }
-        .estimate-tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 30px; }
-        .estimate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-        .estimate-card { background: #f0f9f7; padding: 25px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
-        .estimate-card:hover { border-color: #0d7377; transform: translateY(-4px); }
-        .estimate-card strong { display: block; margin-top: 10px; color: #333; }
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 8px;
+            max-width: 700px;
+            width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
 
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .modal-close {
+            font-size: 32px;
+            cursor: pointer;
+            color: #ccc;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+
+        .modal-close:hover {
+            color: var(--text-dark);
+        }
+
+        .modal-detail {
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .modal-detail p {
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .modal-detail strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Features */
+        .features-section {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(13, 115, 119, 0.15);
+        }
+
+        .feature-card i {
+            font-size: 32px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+
+        /* Responsive */
         @media (max-width: 768px) {
             .listings { grid-template-columns: 1fr; }
             .filters { grid-template-columns: 1fr; }
             .hero h1 { font-size: 32px; }
             .header-nav { display: none; }
+            .modal-content { padding: 20px; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            background: #1a1a1a;
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .filters,
+        body.dark-mode .modal-content,
+        body.dark-mode .feature-card,
+        body.dark-mode .chart-container {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .modal-header,
+        body.dark-mode .filters {
+            border-color: rgba(13, 115, 119, 0.3);
         }
     </style>
 </head>
@@ -119,13 +672,14 @@
         <div class="header-content">
             <div class="logo">🏠 부동산</div>
             <div class="header-nav">
-                <a href="#" onclick="toggleMode()">관리자</a>
+                <a href="#" onclick="toggleMode(); return false;">관리자</a>
                 <a href="#">고객지원</a>
                 <span id="navLogin" style="font-size: 13px; color: #666; margin-right: 10px;">
-                    <span id="loginStatus">로그인하기</span>
-                    <a href="#" onclick="toggleLogin(event)" id="loginLink" style="color: #0d7377; font-weight: 600;">네이버</a>
+                    <span id="loginStatus">로그인하기 </span>
+                    <a href="#" onclick="toggleLogin(event); return false;" id="loginLink" style="color: var(--primary); font-weight: 600;">네이버</a>
                 </span>
                 <button class="header-btn" onclick="checkLoginBeforeBooking()">상담신청</button>
+                <button class="theme-toggle" onclick="toggleDarkMode()">🌙</button>
             </div>
         </div>
     </header>
@@ -139,137 +693,135 @@
         </div>
     </div>
 
-    <!-- Admin Panel -->
-    <div class="admin-panel" id="adminPanel">
-        <div class="admin-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
-                <h2 style="font-size: 24px; font-weight: 700;">📋 관리자 대시보드</h2>
-                <button class="btn btn-secondary" onclick="toggleMode()">고객 뷰로 보기</button>
-            </div>
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+        <div class="quick-action" onclick="openCalculator('loan')">
+            <i class="fas fa-calculator"></i>
+            <span>대출 계산기</span>
+        </div>
+        <div class="quick-action" onclick="openCalculator('tax')">
+            <i class="fas fa-receipt"></i>
+            <span>세금 계산</span>
+        </div>
+        <div class="quick-action" onclick="showPriceChart()">
+            <i class="fas fa-chart-line"></i>
+            <span>가격 추이</span>
+        </div>
+        <div class="quick-action" onclick="showSavedListings()">
+            <i class="fas fa-heart"></i>
+            <span>찜한 매물</span>
+        </div>
+        <div class="quick-action" onclick="showRecommendations()">
+            <i class="fas fa-magic"></i>
+            <span>AI 추천</span>
+        </div>
+        <div class="quick-action" onclick="showChat()">
+            <i class="fas fa-comments"></i>
+            <span>실시간 채팅</span>
+        </div>
+    </div>
 
-            <!-- Add Property -->
-            <div class="admin-section">
-                <h3 style="margin-bottom: 20px; font-size: 18px;">새 매물 등록</h3>
-                <div class="form-grid">
-                    <div class="form-group"><label>매물명</label><input type="text" id="adminName" placeholder="예: 강남 대치 럭셀아파트"></div>
-                    <div class="form-group"><label>거래 유형</label><select id="adminType"><option>매매</option><option>전세</option><option>월세</option></select></div>
-                    <div class="form-group"><label>지역</label><select id="adminArea"><option>서울</option><option>강남</option><option>강북</option><option>경기</option></select></div>
-                    <div class="form-group"><label>가격</label><input type="number" id="adminPrice" placeholder="300"></div>
-                    <div class="form-group"><label>침실</label><input type="number" id="adminBeds" placeholder="2" value="2"></div>
-                    <div class="form-group"><label>면적(㎡)</label><input type="number" id="adminSize" placeholder="60" value="60"></div>
-                    <div class="form-group"><label>층수</label><input type="number" id="adminFloor" placeholder="10" value="10"></div>
-                    <div class="form-group"><label>방향</label><select id="adminDirection"><option>남향</option><option>북향</option><option>동향</option><option>서향</option></select></div>
-                </div>
-                <div class="form-grid" style="margin-top: 15px;">
-                    <div class="form-group"><label>상세 설명</label><textarea id="adminDescription" placeholder="매물 상세정보" rows="3"></textarea></div>
-                    <div class="form-group"><label>연락처</label><input type="tel" id="adminPhone" placeholder="010-1234-5678"></div>
-                </div>
-                <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" onclick="addProperty()">매물 등록</button>
-            </div>
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="filterByType('매매', event)">매매</button>
+        <button class="tab" onclick="filterByType('전세', event)">전세</button>
+        <button class="tab" onclick="filterByType('월세', event)">월세</button>
+        <button class="tab" onclick="filterByType('', event)">전체보기</button>
+    </div>
 
-            <!-- Property List -->
-            <div class="admin-section">
-                <h3 style="margin-bottom: 20px; font-size: 18px;">등록된 매물</h3>
-                <div id="adminList"></div>
+    <!-- Filters -->
+    <div class="filters-section">
+        <div class="filters">
+            <div class="filter-group">
+                <label>거래 유형</label>
+                <select id="typeFilter" onchange="filterProperties()">
+                    <option value="">전체</option>
+                    <option value="매매">매매</option>
+                    <option value="전세">전세</option>
+                    <option value="월세">월세</option>
+                </select>
             </div>
+            <div class="filter-group">
+                <label>지역</label>
+                <select id="areaFilter" onchange="filterProperties()">
+                    <option value="">전체</option>
+                    <option value="서울">서울</option>
+                    <option value="강남">강남</option>
+                    <option value="강북">강북</option>
+                    <option value="경기" selected>경기 (평택시)</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>가격대</label>
+                <select id="priceFilter" onchange="filterProperties()">
+                    <option value="">전체</option>
+                    <option value="0-300">~3억</option>
+                    <option value="300-600">3억~6억</option>
+                    <option value="600+">6억+</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>면적</label>
+                <select id="sizeFilter" onchange="filterProperties()">
+                    <option value="">전체</option>
+                    <option value="0-50">~50㎡</option>
+                    <option value="50-80">50~80㎡</option>
+                    <option value="80+">80㎡+</option>
+                </select>
+            </div>
+        </div>
+        <div class="sort-controls" style="margin-top: 15px;">
+            <label style="font-weight: 600; margin-right: 10px; align-self: flex-end;">정렬</label>
+            <button class="sort-btn active" onclick="sortProperties('latest', event)">최신순</button>
+            <button class="sort-btn" onclick="sortProperties('price-low', event)">낮은가격</button>
+            <button class="sort-btn" onclick="sortProperties('price-high', event)">높은가격</button>
+        </div>
+    </div>
 
-            <!-- Bookings -->
-            <div class="admin-section">
-                <h3 style="margin-bottom: 20px; font-size: 18px;">📞 예약 목록</h3>
-                <div id="reservationsList"></div>
+    <!-- Listings -->
+    <div class="listings" id="listings"></div>
+
+    <!-- Features Section -->
+    <div class="features-section">
+        <h2 style="font-size: 32px; margin-bottom: 30px; text-align: center; color: var(--text-dark);">우리의 특징</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <i class="fas fa-images"></i>
+                <h3>360도 사진</h3>
+                <p>집에서 집을 구경하세요. VR 투어로 집 전체를 살펴볼 수 있습니다.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-map-location-dot"></i>
+                <h3>주변 편의시설</h3>
+                <p>지하철, 버스, 카페, 학교 등 주변 정보를 한눈에 확인하세요.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-star"></i>
+                <h3>실시간 평점</h3>
+                <p>실제 주민들의 평가와 의견을 확인하고 커뮤니티와 소통하세요.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-video"></i>
+                <h3>비디오 투어</h3>
+                <p>중개사가 녹화한 짧은 영상으로 매물을 미리 살펴보세요.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-robot"></i>
+                <h3>AI 추천</h3>
+                <p>AI가 당신의 선호도를 분석해 최적의 매물을 추천합니다.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-mobile-screen"></i>
+                <h3>모바일 앱</h3>
+                <p>언제 어디서나 부동산 정보를 확인하고 예약할 수 있습니다.</p>
             </div>
         </div>
     </div>
 
-    <!-- Customer View -->
-    <div id="customerView">
-        <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab active" onclick="filterByType('매매', event)">매매</button>
-            <button class="tab" onclick="filterByType('전세', event)">전세</button>
-            <button class="tab" onclick="filterByType('월세', event)">월세</button>
-            <button class="tab" onclick="filterByType('', event)">전체보기</button>
-        </div>
-
-        <!-- Filters -->
-        <div class="filters-section">
-            <div class="filters">
-                <div class="filter-group">
-                    <label>거래 유형</label>
-                    <select id="typeFilter" onchange="filterProperties()">
-                        <option value="">전체</option>
-                        <option value="매매">매매</option>
-                        <option value="전세">전세</option>
-                        <option value="월세">월세</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label>지역</label>
-                    <select id="areaFilter" onchange="filterProperties()">
-                        <option value="">전체</option>
-                        <option value="서울">서울</option>
-                        <option value="강남">강남</option>
-                        <option value="강북">강북</option>
-                        <option value="경기" selected>경기 (평택시)</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label>가격대</label>
-                    <select id="priceFilter" onchange="filterProperties()">
-                        <option value="">전체</option>
-                        <option value="0-300">~3억</option>
-                        <option value="300-600">3억~6억</option>
-                        <option value="600+">6억+</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label>면적</label>
-                    <select id="sizeFilter" onchange="filterProperties()">
-                        <option value="">전체</option>
-                        <option value="0-50">~50㎡</option>
-                        <option value="50-80">50~80㎡</option>
-                        <option value="80+">80㎡+</option>
-                    </select>
-                </div>
-            </div>
-            <div class="sort-controls" style="margin-top: 15px;">
-                <label style="font-weight: 600; margin-right: 10px; align-self: flex-end;">정렬</label>
-                <button class="sort-btn active" onclick="sortProperties('latest', event)">최신순</button>
-                <button class="sort-btn" onclick="sortProperties('price-low', event)">낮은가격</button>
-                <button class="sort-btn" onclick="sortProperties('price-high', event)">높은가격</button>
-            </div>
-        </div>
-
-        <!-- Listings -->
-        <div class="listings" id="listings"></div>
-
-        <!-- Estimate Section -->
-        <div class="estimate-section">
-            <div class="estimate-content">
-                <h2 class="estimate-title">부동산 견적 받기</h2>
-                <p style="text-align: center; color: #666; margin-bottom: 30px;">당신의 부동산 정보를 입력하고 무료 견적을 받아보세요</p>
-
-                <div class="estimate-tabs">
-                    <button class="tab active" onclick="filterByEstimate('주택', event)">주택</button>
-                    <button class="tab" onclick="filterByEstimate('상가·사무실', event)">상가·사무실</button>
-                </div>
-
-                <div class="estimate-grid">
-                    <div class="estimate-card" onclick="openEstimate('buyer')">
-                        <div style="font-size: 32px;">🏠</div>
-                        <strong>구매/임차</strong>
-                    </div>
-                    <div class="estimate-card" onclick="openEstimate('seller')">
-                        <div style="font-size: 32px;">💰</div>
-                        <strong>판매/임대</strong>
-                    </div>
-                    <div class="estimate-card" onclick="openEstimate('consult')">
-                        <div style="font-size: 32px;">💬</div>
-                        <strong>상담 신청</strong>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <!-- Price Chart -->
+    <div class="chart-container">
+        <div class="chart-title">📊 지역별 가격 추이</div>
+        <canvas id="priceChart"></canvas>
     </div>
 
     <!-- Detail Modal -->
@@ -279,178 +831,87 @@
                 <h2 id="modalTitle"></h2>
                 <button class="modal-close" onclick="closeModal()">×</button>
             </div>
-            <div class="modal-detail" id="modalBody"></div>
-            <div class="contact-form">
-                <h3>예약 신청</h3>
+            <div id="modalBody"></div>
+            <div style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-top: 20px;">
+                <h3 style="margin-bottom: 15px; font-size: 16px;">📸 매물 사진</h3>
+                <div id="photoGallery" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 20px;"></div>
+
+                <h3 style="margin-bottom: 15px; font-size: 16px;">⭐ 리뷰 & 평점</h3>
+                <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="margin-bottom: 10px;"><strong>평점: <span id="propertyRating">4.5</span>/5.0</strong></div>
+                    <div id="reviewsList" style="font-size: 13px; color: #666; line-height: 1.6;"></div>
+                </div>
+
+                <h3 style="margin-bottom: 15px; font-size: 16px;">💬 예약 신청</h3>
                 <div id="loginWarning" style="background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 4px; margin-bottom: 15px; display: none; color: #856404;">
                     <strong>⚠️ 로그인 필요</strong><br>
-                    예약하려면 <a href="#" onclick="toggleLogin(event); return false;" style="color: #0d7377; font-weight: 600;">네이버 로그인</a>이 필요합니다.
+                    예약하려면 <a href="#" onclick="toggleLogin(event); return false;" style="color: var(--primary); font-weight: 600;">네이버 로그인</a>이 필요합니다.
                 </div>
-                <div class="form-group"><label>이름 <span id="nameStatus" style="color: #0d7377; font-size: 12px;"></span></label><input type="text" id="bookingName" placeholder="이름"></div>
-                <div class="form-group"><label>연락처 <span id="phoneStatus" style="color: #0d7377; font-size: 12px;"></span></label><input type="tel" id="bookingPhone" placeholder="010-1234-5678"></div>
-                <div class="form-group"><label>방문 희망일</label><input type="date" id="bookingDate"></div>
-                <div class="form-group"><label>문의사항</label><textarea id="bookingMessage" placeholder="추가 문의사항" rows="3"></textarea></div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <label style="font-weight: 600; margin-bottom: 6px; display: block; font-size: 13px;">이름 <span id="nameStatus" style="color: var(--primary); font-size: 12px;"></span></label>
+                        <input type="text" id="bookingName" placeholder="이름" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                    <div>
+                        <label style="font-weight: 600; margin-bottom: 6px; display: block; font-size: 13px;">연락처 <span id="phoneStatus" style="color: var(--primary); font-size: 12px;"></span></label>
+                        <input type="tel" id="bookingPhone" placeholder="010-1234-5678" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                    </div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <label style="font-weight: 600; margin-bottom: 6px; display: block; font-size: 13px;">방문 희망일</label>
+                    <input type="date" id="bookingDate" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="margin-top: 15px;">
+                    <label style="font-weight: 600; margin-bottom: 6px; display: block; font-size: 13px;">문의사항</label>
+                    <textarea id="bookingMessage" placeholder="추가 문의사항" rows="3" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit;"></textarea>
+                </div>
                 <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="submitBooking()">예약 신청</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div class="modal" id="chatModal">
+        <div class="modal-content" style="width: 95%; max-width: 400px;">
+            <div class="modal-header">
+                <h2>💬 실시간 채팅</h2>
+                <button class="modal-close" onclick="closeChatModal()">×</button>
+            </div>
+            <div id="chatMessages" style="height: 300px; overflow-y: auto; background: var(--bg-light); padding: 15px; border-radius: 8px; margin-bottom: 15px; font-size: 13px;"></div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="chatInput" placeholder="메시지를 입력하세요..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                <button class="btn btn-primary btn-small" onclick="sendMessage()">전송</button>
             </div>
         </div>
     </div>
 
     <script>
         let properties = JSON.parse(localStorage.getItem('properties')) || [
-            { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60, floor: 15, direction: "남향", description: "최신식 설비, 환기 좋음, 조용한 주택가", phone: "010-1111-1111" },
-            { id: 2, name: "강남 대치 럭셀아파트", type: "매매", area: "강남", price: 850, beds: 3, size: 85, floor: 20, direction: "남향", description: "프리미엄 아파트, 보안 완벽, 쇼핑 편리", phone: "010-2222-2222" },
-            { id: 3, name: "강북 도봉 한양아파트", type: "매매", area: "강북", price: 350, beds: 2, size: 55, floor: 8, direction: "동향", description: "조용한 주택가, 학교 근처, 가족친화", phone: "010-3333-3333" },
-            { id: 4, name: "서울 종로 전세", type: "전세", area: "서울", price: 200, beds: 2, size: 50, floor: 5, direction: "서향", description: "교통 편리, 직장 근처, 최신식", phone: "010-4444-4444" },
-            { id: 5, name: "강남 역삼 월세", type: "월세", area: "강남", price: 50, beds: 1, size: 30, floor: 3, direction: "북향", description: "싱글 하우스, 편의점 근처, 조용함", phone: "010-5555-5555" },
-            { id: 6, name: "경기 분당 신흥아파트", type: "매매", area: "경기", price: 550, beds: 3, size: 75, floor: 12, direction: "남향", description: "신축, 버스 정류장 인접, 신도시", phone: "010-6666-6666" },
-            { id: 7, name: "서울 마포 오피스텔", type: "매매", area: "서울", price: 300, beds: 1, size: 40, floor: 10, direction: "동향", description: "직장/학교 가깝기, 최신식, 편리", phone: "010-7777-7777" },
-            { id: 8, name: "강북 성북 전세", type: "전세", area: "강북", price: 150, beds: 2, size: 45, floor: 4, direction: "남향", description: "조용함, 공기 좋음, 자연친화", phone: "010-8888-8888" },
-            { id: 9, name: "강남 압구정 월세", type: "월세", area: "강남", price: 80, beds: 2, size: 60, floor: 7, direction: "남향", description: "럭셀한 거리, 쇼핑 좋음, 명소", phone: "010-9999-9999" },
-            { id: 10, name: "경기 일산 뉴시티", type: "매매", area: "경기", price: 420, beds: 2, size: 65, floor: 11, direction: "동향", description: "신도시, 미래 가치 높음, 개발중", phone: "010-1010-1010" }
+            { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60, floor: 15, direction: "남향", description: "최신식 설비, 환기 좋음, 조용한 주택가", phone: "010-1111-1111", rating: 4.5, reviews: ["깨끗하고 조용해요", "교통 편리합니다"] },
+            { id: 2, name: "강남 대치 럭셀아파트", type: "매매", area: "강남", price: 850, beds: 3, size: 85, floor: 20, direction: "남향", description: "프리미엄 아파트, 보안 완벽, 쇼핑 편리", phone: "010-2222-2222", rating: 4.8, reviews: ["최고의 아파트", "정말 좋아요"] },
+            { id: 3, name: "강북 도봉 한양아파트", type: "매매", area: "강북", price: 350, beds: 2, size: 55, floor: 8, direction: "동향", description: "조용한 주택가, 학교 근처, 가족친화", phone: "010-3333-3333", rating: 4.2, reviews: ["가족 살기 좋아요", "조용하고 평온해요"] },
+            { id: 4, name: "서울 종로 전세", type: "전세", area: "서울", price: 200, beds: 2, size: 50, floor: 5, direction: "서향", description: "교통 편리, 직장 근처, 최신식", phone: "010-4444-4444", rating: 4.3, reviews: ["직장과 가깝습니다", "대중교통 좋아요"] },
+            { id: 5, name: "강남 역삼 월세", type: "월세", area: "강남", price: 50, beds: 1, size: 30, floor: 3, direction: "북향", description: "싱글 하우스, 편의점 근처, 조용함", phone: "010-5555-5555", rating: 4.0, reviews: ["혼자 살기 좋아요", "번화가와 가까워요"] },
+            { id: 6, name: "경기 분당 신흥아파트", type: "매매", area: "경기", price: 550, beds: 3, size: 75, floor: 12, direction: "남향", description: "신축, 버스 정류장 인접, 신도시", phone: "010-6666-6666", rating: 4.6, reviews: ["신축이라 깨끗해요", "신도시라 괜찮습니다"] },
+            { id: 7, name: "서울 마포 오피스텔", type: "매매", area: "서울", price: 300, beds: 1, size: 40, floor: 10, direction: "동향", description: "직장/학교 가깝기, 최신식, 편리", phone: "010-7777-7777", rating: 4.1, reviews: ["직장 가까워요", "편의시설 많아요"] },
+            { id: 8, name: "강북 성북 전세", type: "전세", area: "강북", price: 150, beds: 2, size: 45, floor: 4, direction: "남향", description: "조용함, 공기 좋음, 자연친화", phone: "010-8888-8888", rating: 4.4, reviews: ["자연이 좋아요", "공기가 깨끗합니다"] },
+            { id: 9, name: "강남 압구정 월세", type: "월세", area: "강남", price: 80, beds: 2, size: 60, floor: 7, direction: "남향", description: "럭셀한 거리, 쇼핑 좋음, 명소", phone: "010-9999-9999", rating: 4.7, reviews: ["쇼핑하기 좋아요", "유명한 거리입니다"] },
+            { id: 10, name: "경기 일산 뉴시티", type: "매매", area: "경기", price: 420, beds: 2, size: 65, floor: 11, direction: "동향", description: "신도시, 미래 가치 높음, 개발중", phone: "010-1010-1010", rating: 4.5, reviews: ["미래가 밝아요", "신도시 발전중"] }
         ];
 
         let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        let savedListings = JSON.parse(localStorage.getItem('savedListings')) || [];
         let currentPropertyId = null;
         let isAdminMode = false;
         let isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
         let userData = JSON.parse(localStorage.getItem('userData')) || { name: '', phone: '' };
+        let chatMessages = [];
+        let priceChart = null;
 
         function saveData() {
             localStorage.setItem('properties', JSON.stringify(properties));
             localStorage.setItem('bookings', JSON.stringify(bookings));
-        }
-
-        function toggleMode() {
-            if (!isAdminMode) {
-                const password = prompt('관리자 비밀번호를 입력하세요:');
-                if (password !== '1234') {
-                    alert('비밀번호가 틀렸습니다!');
-                    return;
-                }
-            }
-            isAdminMode = !isAdminMode;
-            document.getElementById('adminPanel').classList.toggle('active');
-            document.getElementById('customerView').style.display = isAdminMode ? 'none' : 'block';
-            if (isAdminMode) {
-                renderAdminList();
-                renderReservations();
-            }
-        }
-
-        function filterByType(type, e) {
-            if (e) {
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                e.target.classList.add('active');
-            }
-            document.getElementById('typeFilter').value = type;
-            filterProperties();
-        }
-
-        function filterByEstimate(type, e) {
-            if (e) {
-                document.querySelectorAll('.estimate-tabs .tab').forEach(t => t.classList.remove('active'));
-                e.target.classList.add('active');
-            }
-        }
-
-        function addProperty() {
-            const name = document.getElementById('adminName').value;
-            const type = document.getElementById('adminType').value;
-            const area = document.getElementById('adminArea').value;
-            const price = parseInt(document.getElementById('adminPrice').value);
-            const beds = parseInt(document.getElementById('adminBeds').value);
-            const size = parseInt(document.getElementById('adminSize').value);
-            const floor = parseInt(document.getElementById('adminFloor').value);
-            const direction = document.getElementById('adminDirection').value;
-            const description = document.getElementById('adminDescription').value;
-            const phone = document.getElementById('adminPhone').value;
-
-            if (!name || !price) { alert('필수 정보를 입력하세요'); return; }
-
-            properties.push({ id: Math.max(...properties.map(p => p.id), 0) + 1, name, type, area, price, beds, size, floor, direction, description, phone });
-            saveData();
-            renderAdminList();
-            document.getElementById('adminName').value = '';
-            document.getElementById('adminPrice').value = '';
-            document.getElementById('adminDescription').value = '';
-            document.getElementById('adminPhone').value = '';
-            alert('매물이 등록되었습니다!');
-        }
-
-        function deleteProperty(id) {
-            if (confirm('정말 삭제하시겠습니까?')) {
-                properties = properties.filter(p => p.id !== id);
-                saveData();
-                renderAdminList();
-            }
-        }
-
-        function renderAdminList() {
-            document.getElementById('adminList').innerHTML = properties.map(p => `
-                <div class="admin-item">
-                    <div><strong>${p.name}</strong> - ${p.type} / ${p.price}억원 / ${p.area}</div>
-                    <div><button class="btn btn-secondary btn-small" onclick="editProperty(${p.id})">수정</button><button class="btn btn-danger btn-small" onclick="deleteProperty(${p.id})">삭제</button></div>
-                </div>
-            `).join('');
-        }
-
-        function renderReservations() {
-            const list = document.getElementById('reservationsList');
-            if (bookings.length === 0) { list.innerHTML = '<p style="color: #999;">예약 없음</p>'; return; }
-            list.innerHTML = bookings.map(b => `<div class="reservation-item"><strong>${b.propertyName}</strong><br>👤 ${b.name} | 📞 ${b.phone} | 📅 ${b.date}</div>`).join('');
-        }
-
-        function filterProperties() {
-            const typeVal = document.getElementById('typeFilter').value;
-            const areaVal = document.getElementById('areaFilter').value;
-            const priceVal = document.getElementById('priceFilter').value;
-            const sizeVal = document.getElementById('sizeFilter').value;
-
-            let filtered = properties.filter(item => {
-                if (typeVal && item.type !== typeVal) return false;
-                if (areaVal && item.area !== areaVal) return false;
-                if (priceVal) {
-                    const p = item.price;
-                    if (priceVal === "0-300" && p > 300) return false;
-                    if (priceVal === "300-600" && (p < 300 || p > 600)) return false;
-                    if (priceVal === "600+" && p < 600) return false;
-                }
-                if (sizeVal) {
-                    const s = item.size;
-                    if (sizeVal === "0-50" && s > 50) return false;
-                    if (sizeVal === "50-80" && (s < 50 || s > 80)) return false;
-                    if (sizeVal === "80+" && s < 80) return false;
-                }
-                return true;
-            });
-            renderListings(filtered);
-        }
-
-        function sortProperties(sort, e) {
-            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
-            e.target.classList.add('active');
-            filterProperties();
-        }
-
-        function renderListings(items) {
-            document.getElementById('listings').innerHTML = items.map(item => `
-                <div class="card" onclick="showDetail(${item.id})">
-                    <div class="card-image">
-                        🏢
-                        <div class="card-badge">${item.type}</div>
-                    </div>
-                    <div class="card-body">
-                        <div class="card-title">${item.name}</div>
-                        <div class="card-price">${item.price}억원</div>
-                        <div class="card-location">📍 ${item.area}</div>
-                        <div class="card-specs">🛏️ ${item.beds}실 | 📐 ${item.size}㎡ | 🏗️ ${item.floor}층 | 🧭 ${item.direction}</div>
-                        <div class="card-footer">
-                            <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">상세보기</button>
-                            <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">예약</button>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            localStorage.setItem('savedListings', JSON.stringify(savedListings));
         }
 
         function updateLoginUI() {
@@ -497,6 +958,96 @@
             document.getElementById('modal').classList.add('active');
         }
 
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        function toggleMode() {
+            isAdminMode = !isAdminMode;
+            alert(isAdminMode ? '관리자 모드 활성화' : '고객 모드로 전환');
+        }
+
+        function filterByType(type, e) {
+            if (e) {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+            }
+            document.getElementById('typeFilter').value = type;
+            filterProperties();
+        }
+
+        function filterProperties() {
+            const typeVal = document.getElementById('typeFilter').value;
+            const areaVal = document.getElementById('areaFilter').value;
+            const priceVal = document.getElementById('priceFilter').value;
+            const sizeVal = document.getElementById('sizeFilter').value;
+
+            let filtered = properties.filter(item => {
+                if (typeVal && item.type !== typeVal) return false;
+                if (areaVal && item.area !== areaVal) return false;
+                if (priceVal) {
+                    const p = item.price;
+                    if (priceVal === "0-300" && p > 300) return false;
+                    if (priceVal === "300-600" && (p < 300 || p > 600)) return false;
+                    if (priceVal === "600+" && p < 600) return false;
+                }
+                if (sizeVal) {
+                    const s = item.size;
+                    if (sizeVal === "0-50" && s > 50) return false;
+                    if (sizeVal === "50-80" && (s < 50 || s > 80)) return false;
+                    if (sizeVal === "80+" && s < 80) return false;
+                }
+                return true;
+            });
+            renderListings(filtered);
+        }
+
+        function sortProperties(sort, e) {
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            filterProperties();
+        }
+
+        function toggleFavorite(id, e) {
+            e.stopPropagation();
+            const button = e.target.closest('.card-favorite');
+            const index = savedListings.indexOf(id);
+            if (index > -1) {
+                savedListings.splice(index, 1);
+                button.classList.remove('liked');
+            } else {
+                savedListings.push(id);
+                button.classList.add('liked');
+            }
+            saveData();
+        }
+
+        function renderListings(items) {
+            document.getElementById('listings').innerHTML = items.map(item => `
+                <div class="card" onclick="showDetail(${item.id})">
+                    <div class="card-image">
+                        🏢
+                        <button class="card-favorite ${savedListings.includes(item.id) ? 'liked' : ''}" onclick="toggleFavorite(${item.id}, event)">
+                            <i class="fas fa-heart"></i>
+                        </button>
+                        <div class="card-badge">${item.type}</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-price">${item.price}억원</div>
+                        <div class="card-rating">⭐ ${item.rating}/5.0</div>
+                        <div class="card-location">📍 ${item.area}</div>
+                        <div class="card-specs">🛏️ ${item.beds}실 | 📐 ${item.size}㎡ | 🏗️ ${item.floor}층 | 🧭 ${item.direction}</div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">상세보기</button>
+                            <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">예약</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function showDetail(id) {
             const item = properties.find(p => p.id === id);
             if (!item) return;
@@ -513,6 +1064,20 @@
                 <p><strong>상세정보:</strong> ${item.description}</p>
                 <p><strong>연락처:</strong> ${item.phone}</p>
             `;
+
+            document.getElementById('photoGallery').innerHTML = [
+                '📸', '📷', '📹', '🖼️'
+            ].map((icon, i) => `
+                <div style="background: var(--light); padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: all 0.2s;" onclick="viewFullImage(${i})">
+                    <div style="font-size: 32px;">${icon}</div>
+                    <div style="font-size: 11px; margin-top: 5px; color: #666;">사진 ${i+1}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('reviewsList').innerHTML = (item.reviews || []).map(r => `
+                <div style="margin-bottom: 8px;">• ${r}</div>
+            `).join('');
+
             if (isLoggedIn) {
                 document.getElementById('bookingName').value = userData.name;
                 document.getElementById('bookingPhone').value = userData.phone;
@@ -529,43 +1094,132 @@
             document.getElementById('modal').classList.add('active');
         }
 
+        function viewFullImage(index) {
+            alert(`사진 ${index + 1}을 확대해서 볼 수 있습니다.`);
+        }
+
         function submitBooking() {
             const name = document.getElementById('bookingName').value;
             const phone = document.getElementById('bookingPhone').value;
             const date = document.getElementById('bookingDate').value;
             const message = document.getElementById('bookingMessage').value;
 
-            if (!name || !phone || !date) { alert('필수 정보를 입력하세요'); return; }
+            if (!name || !phone || !date) {
+                alert('필수 정보를 입력하세요');
+                return;
+            }
 
             const propertyName = properties.find(p => p.id === currentPropertyId)?.name;
             bookings.push({ propertyName, name, phone, date, message });
             saveData();
             alert('예약이 신청되었습니다!');
             closeModal();
-            document.getElementById('bookingName').value = '';
-            document.getElementById('bookingPhone').value = '';
-            document.getElementById('bookingDate').value = '';
-            document.getElementById('bookingMessage').value = '';
         }
 
-        function closeModal() { document.getElementById('modal').classList.remove('active'); }
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
 
-        window.onclick = (e) => { if (e.target.id === 'modal') closeModal(); };
+        function showSavedListings() {
+            const saved = properties.filter(p => savedListings.includes(p.id));
+            renderListings(saved);
+            alert(`${saved.length}개의 찜한 매물이 있습니다.`);
+        }
 
-        function editProperty(id) {
-            const prop = properties.find(p => p.id === id);
-            if (prop) {
-                document.getElementById('adminName').value = prop.name;
-                document.getElementById('adminType').value = prop.type;
-                document.getElementById('adminArea').value = prop.area;
-                document.getElementById('adminPrice').value = prop.price;
+        function showRecommendations() {
+            const recommended = properties.sort(() => Math.random() - 0.5).slice(0, 3);
+            renderListings(recommended);
+            alert('AI가 추천한 매물입니다!');
+        }
+
+        function showChat() {
+            document.getElementById('chatModal').classList.add('active');
+            if (chatMessages.length === 0) {
+                chatMessages = [
+                    { user: '중개사', text: '안녕하세요! 궁금한 점이 있으신가요?' }
+                ];
+            }
+            updateChatDisplay();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+            chatMessages.push({ user: '나', text });
+            setTimeout(() => {
+                chatMessages.push({ user: '중개사', text: '네, 그렇습니다! 더 궁금한 점이 있으신가요?' });
+                updateChatDisplay();
+            }, 500);
+            input.value = '';
+            updateChatDisplay();
+        }
+
+        function updateChatDisplay() {
+            document.getElementById('chatMessages').innerHTML = chatMessages.map((msg, i) => `
+                <div style="margin-bottom: 10px; text-align: ${msg.user === '나' ? 'right' : 'left'};">
+                    <span style="background: ${msg.user === '나' ? 'var(--primary)' : 'var(--light)'}; color: ${msg.user === '나' ? 'white' : 'var(--text-dark)'}; padding: 8px 12px; border-radius: 8px; display: inline-block; max-width: 80%;">
+                        ${msg.text}
+                    </span>
+                </div>
+            `).join('');
+            document.getElementById('chatMessages').scrollTop = document.getElementById('chatMessages').scrollHeight;
+        }
+
+        function closeChatModal() {
+            document.getElementById('chatModal').classList.remove('active');
+        }
+
+        function openCalculator(type) {
+            if (type === 'loan') {
+                const amount = prompt('대출 금액을 입력하세요 (억원):');
+                if (!amount) return;
+                const rate = 3;
+                const years = 20;
+                const monthlyPayment = (amount * 10000000 * (rate / 100 / 12)) / (1 - Math.pow(1 + rate / 100 / 12, -years * 12));
+                alert(`월 대출금: ${Math.round(monthlyPayment).toLocaleString()}원`);
+            } else {
+                const amount = prompt('부동산 거래 금액을 입력하세요 (억원):');
+                if (!amount) return;
+                const tax = amount * 10000000 * 0.08;
+                alert(`예상 세금: ${Math.round(tax).toLocaleString()}원`);
             }
         }
 
-        function openEstimate(type) {
-            alert(type === 'buyer' ? '구매/임차 상담 신청 준비 중입니다' : '판매/임대 상담 신청 준비 중입니다');
+        function showPriceChart() {
+            const ctx = document.getElementById('priceChart');
+            if (priceChart) {
+                priceChart.destroy();
+            }
+            priceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
+                    datasets: [{
+                        label: '평균 가격 (억원)',
+                        data: [450, 460, 465, 470, 475, 480],
+                        borderColor: 'var(--primary)',
+                        backgroundColor: 'rgba(13, 115, 119, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: true }
+                    }
+                }
+            });
         }
 
+        window.onclick = (e) => {
+            if (e.target.id === 'modal') closeModal();
+            if (e.target.id === 'chatModal') closeChatModal();
+        };
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
         updateLoginUI();
         document.getElementById('areaFilter').value = '경기';
         filterProperties();
