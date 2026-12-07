@@ -1273,19 +1273,59 @@
             priceChart = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: ['1월', '2월', '3월', '4월', '5월', '6월'],
-                    datasets: [{
-                        label: '평균 가격 (억원)',
-                        data: [450, 460, 465, 470, 475, 480],
-                        borderColor: 'var(--primary)',
-                        backgroundColor: 'rgba(13, 115, 119, 0.1)',
-                        tension: 0.4
-                    }]
+                    labels: ['7월', '8월', '9월', '10월', '11월', '12월'],
+                    datasets: [
+                        {
+                            label: '지제역푸르지오 (3.3㎡당)',
+                            data: [410, 415, 422, 428, 435, 440],
+                            borderColor: '#E8A13D',
+                            backgroundColor: 'rgba(232, 161, 61, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '평택시 평균 (3.3㎡당)',
+                            data: [380, 385, 390, 395, 400, 405],
+                            borderColor: '#F4B860',
+                            backgroundColor: 'rgba(244, 184, 96, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: '평택 신문화지구 (3.3㎡당)',
+                            data: [350, 355, 360, 365, 370, 375],
+                            borderColor: '#C49A5C',
+                            backgroundColor: 'rgba(196, 154, 92, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     plugins: {
-                        legend: { display: true }
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: '평택시 아파트 시세 추이 (2024년)'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 300,
+                            max: 450,
+                            title: {
+                                display: true,
+                                text: '가격 (만원/3.3㎡)'
+                            }
+                        }
                     }
                 }
             });
