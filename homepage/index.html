@@ -3,162 +3,516 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>부동산 홈페이지</title>
+    <title>부동산 거래 - 홈</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        header { background: #2c3e50; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        h1 { font-size: 28px; }
-        .filters { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; }
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        /* Header */
+        header { background: white; border-bottom: 1px solid #e0e0e0; position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 1400px; margin: 0 auto; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-size: 24px; font-weight: 700; color: #2c3e50; }
+        .header-right { display: flex; gap: 15px; align-items: center; }
+        .mode-toggle { padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .mode-toggle:hover { background: #5568d3; }
+
+        /* Admin Panel */
+        .admin-panel { display: none; padding: 20px; background: white; margin: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .admin-panel.active { display: block; }
+        .admin-panel h2 { margin-bottom: 15px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        .btn-secondary { background: #ddd; color: #333; }
+        .btn-secondary:hover { background: #ccc; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .admin-list { margin-top: 20px; }
+        .admin-item { background: #f9f9f9; padding: 15px; margin-bottom: 10px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-item-info { flex: 1; }
+        .admin-item-actions { display: flex; gap: 10px; }
+
+        /* Filters */
+        .filters-section { background: white; padding: 20px; margin: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px; }
         .filter-group { display: flex; flex-direction: column; }
-        .filter-group label { font-weight: 600; margin-bottom: 5px; font-size: 14px; }
-        .filter-group select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
-        .listings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
-        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .card-image { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; }
-        .card-body { padding: 15px; }
-        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
-        .card-type { display: inline-block; background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 8px; }
-        .card-price { font-size: 18px; font-weight: 700; color: #2c3e50; margin-bottom: 5px; }
-        .card-info { font-size: 13px; color: #666; line-height: 1.6; }
+        .filter-group label { font-weight: 600; margin-bottom: 5px; font-size: 13px; color: #333; }
+        .filter-group select { padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .sort-controls { display: flex; gap: 10px; }
+        .sort-btn { padding: 10px 15px; background: #f0f0f0; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+        .sort-btn.active { background: #667eea; color: white; border-color: #667eea; }
+
+        /* Listings */
+        .listings { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; padding: 20px; }
+        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-8px); box-shadow: 0 8px 16px rgba(0,0,0,0.15); }
+        .card-image { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 60px; position: relative; }
+        .card-badge { position: absolute; top: 10px; right: 10px; background: #667eea; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .card-body { padding: 20px; }
+        .card-type { display: inline-block; background: #667eea; color: white; padding: 6px 12px; border-radius: 4px; font-size: 12px; margin-bottom: 10px; font-weight: 600; }
+        .card-price { font-size: 22px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; color: #333; }
+        .card-info { font-size: 13px; color: #666; line-height: 1.8; margin-bottom: 12px; }
+        .card-footer { display: flex; gap: 10px; }
+        .btn-small { padding: 8px 12px; font-size: 12px; }
+
+        /* Modal */
         .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; }
         .modal.active { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: white; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%; }
-        .modal-close { float: right; font-size: 24px; cursor: pointer; }
-        .modal-close:hover { color: #666; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; max-width: 600px; width: 90%; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-close { font-size: 28px; cursor: pointer; color: #999; }
+        .modal-close:hover { color: #333; }
+        .modal-detail { line-height: 2; margin-bottom: 20px; }
+        .modal-detail strong { color: #333; }
+        .contact-section { background: #f5f5f5; padding: 15px; border-radius: 4px; margin-top: 20px; }
+
+        .reservations { margin-top: 20px; }
+        .reservation-item { background: #f0f7ff; padding: 15px; border-left: 4px solid #667eea; margin-bottom: 10px; border-radius: 4px; }
+
+        @media (max-width: 768px) {
+            .listings { grid-template-columns: 1fr; }
+            .filters { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
+    <header>
+        <div class="header-content">
             <h1>🏠 부동산 거래</h1>
-            <p style="margin-top: 5px; opacity: 0.9;">매매, 전세, 월세 한눈에</p>
-        </header>
+            <div class="header-right">
+                <button class="mode-toggle" onclick="toggleMode()">
+                    <span id="modeText">관리자 보기</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-        <div class="filters">
-            <div class="filter-group">
-                <label>거래 유형</label>
-                <select id="typeFilter">
-                    <option value="">전체</option>
-                    <option value="매매">매매</option>
-                    <option value="전세">전세</option>
-                    <option value="월세">월세</option>
-                </select>
+    <div class="container">
+        <!-- Admin Panel -->
+        <div class="admin-panel" id="adminPanel">
+            <h2>📋 관리자 대시보드</h2>
+
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 15px;">새 매물 등록</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>매물명</label>
+                        <input type="text" id="adminName" placeholder="예: 서울 강남 럭셀아파트">
+                    </div>
+                    <div class="form-group">
+                        <label>거래 유형</label>
+                        <select id="adminType">
+                            <option value="매매">매매</option>
+                            <option value="전세">전세</option>
+                            <option value="월세">월세</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>지역</label>
+                        <select id="adminArea">
+                            <option value="서울">서울</option>
+                            <option value="강남">강남</option>
+                            <option value="강북">강북</option>
+                            <option value="경기">경기</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>가격 (억원 또는 만원)</label>
+                        <input type="number" id="adminPrice" placeholder="300">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>침실</label>
+                        <input type="number" id="adminBeds" placeholder="2" value="2">
+                    </div>
+                    <div class="form-group">
+                        <label>면적 (㎡)</label>
+                        <input type="number" id="adminSize" placeholder="60" value="60">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>층수</label>
+                        <input type="number" id="adminFloor" placeholder="10" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>방향</label>
+                        <select id="adminDirection">
+                            <option value="남향">남향</option>
+                            <option value="북향">북향</option>
+                            <option value="동향">동향</option>
+                            <option value="서향">서향</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>상세 설명</label>
+                    <textarea id="adminDescription" placeholder="매물 상세 정보" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>연락처</label>
+                    <input type="tel" id="adminPhone" placeholder="010-1234-5678">
+                </div>
+                <button class="btn btn-primary" onclick="addProperty()" style="width: 100%;">매물 등록</button>
             </div>
-            <div class="filter-group">
-                <label>지역</label>
-                <select id="areaFilter">
-                    <option value="">전체</option>
-                    <option value="서울">서울</option>
-                    <option value="강남">강남</option>
-                    <option value="강북">강북</option>
-                    <option value="경기">경기</option>
-                </select>
+
+            <div class="admin-list">
+                <h3 style="margin-bottom: 15px;">등록된 매물</h3>
+                <div id="adminList"></div>
             </div>
-            <div class="filter-group">
-                <label>가격대</label>
-                <select id="priceFilter">
-                    <option value="">전체</option>
-                    <option value="0-500">~5억</option>
-                    <option value="500-1000">5억~10억</option>
-                    <option value="1000+">10억+</option>
-                </select>
+
+            <div class="reservations">
+                <h3 style="margin-bottom: 15px;">📞 예약 목록</h3>
+                <div id="reservationsList"></div>
             </div>
         </div>
 
-        <div class="listings" id="listings"></div>
+        <!-- Customer View -->
+        <div id="customerView">
+            <div class="filters-section">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>거래 유형</label>
+                        <select id="typeFilter" onchange="filterProperties()">
+                            <option value="">전체</option>
+                            <option value="매매">매매</option>
+                            <option value="전세">전세</option>
+                            <option value="월세">월세</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>지역</label>
+                        <select id="areaFilter" onchange="filterProperties()">
+                            <option value="">전체</option>
+                            <option value="서울">서울</option>
+                            <option value="강남">강남</option>
+                            <option value="강북">강북</option>
+                            <option value="경기">경기</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>가격</label>
+                        <select id="priceFilter" onchange="filterProperties()">
+                            <option value="">전체</option>
+                            <option value="0-300">~3억</option>
+                            <option value="300-600">3억~6억</option>
+                            <option value="600+">6억+</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>면적</label>
+                        <select id="sizeFilter" onchange="filterProperties()">
+                            <option value="">전체</option>
+                            <option value="0-50">~50㎡</option>
+                            <option value="50-80">50~80㎡</option>
+                            <option value="80+">80㎡+</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label style="font-weight: 600; margin-right: 10px;">정렬</label>
+                    <button class="sort-btn active" onclick="sortProperties('latest')">최신순</button>
+                    <button class="sort-btn" onclick="sortProperties('price-low')">낮은가격순</button>
+                    <button class="sort-btn" onclick="sortProperties('price-high')">높은가격순</button>
+                </div>
+            </div>
+
+            <div class="listings" id="listings"></div>
+        </div>
     </div>
 
+    <!-- Detail Modal -->
     <div class="modal" id="modal">
         <div class="modal-content">
-            <span class="modal-close" onclick="closeModal()">&times;</span>
-            <div id="modalBody"></div>
+            <div class="modal-header">
+                <h2 id="modalTitle"></h2>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-detail" id="modalBody"></div>
+            <div class="contact-section">
+                <h3 style="margin-bottom: 15px;">예약하기</h3>
+                <div class="form-group">
+                    <label>이름</label>
+                    <input type="text" id="bookingName" placeholder="이름">
+                </div>
+                <div class="form-group">
+                    <label>연락처</label>
+                    <input type="tel" id="bookingPhone" placeholder="010-1234-5678">
+                </div>
+                <div class="form-group">
+                    <label>방문 희망 날짜</label>
+                    <input type="date" id="bookingDate">
+                </div>
+                <div class="form-group">
+                    <label>문의 내용</label>
+                    <textarea id="bookingMessage" placeholder="추가 문의사항" rows="3"></textarea>
+                </div>
+                <button class="btn btn-primary" onclick="submitBooking()" style="width: 100%;">예약 신청</button>
+            </div>
         </div>
     </div>
 
     <script>
-        const data = [
-            { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60 },
-            { id: 2, name: "강남 대치 럭셀아파트", type: "매매", area: "강남", price: 850, beds: 3, size: 85 },
-            { id: 3, name: "강북 도봉 한양아파트", type: "매매", area: "강북", price: 350, beds: 2, size: 55 },
-            { id: 4, name: "서울 종로 전세", type: "전세", area: "서울", price: 200, beds: 2, size: 50 },
-            { id: 5, name: "강남 역삼 월세", type: "월세", area: "강남", price: 50, beds: 1, size: 30, deposit: 500 },
-            { id: 6, name: "경기 분당 신흥아파트", type: "매매", area: "경기", price: 550, beds: 3, size: 75 },
-            { id: 7, name: "서울 마포 오피스텔", type: "매매", area: "서울", price: 300, beds: 1, size: 40 },
-            { id: 8, name: "강북 성북 전세", type: "전세", area: "강북", price: 150, beds: 2, size: 45 },
-            { id: 9, name: "강남 압구정 월세", type: "월세", area: "강남", price: 80, beds: 2, size: 60, deposit: 2000 },
-            { id: 10, name: "경기 일산 뉴시티", type: "매매", area: "경기", price: 420, beds: 2, size: 65 }
+        // Data Management
+        let properties = JSON.parse(localStorage.getItem('properties')) || [
+            { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60, floor: 15, direction: "남향", description: "최신식 설비, 환기 좋음", phone: "010-1111-1111" },
+            { id: 2, name: "강남 대치 럭셀아파트", type: "매매", area: "강남", price: 850, beds: 3, size: 85, floor: 20, direction: "남향", description: "프리미엄 아파트, 보안 완벽", phone: "010-2222-2222" },
+            { id: 3, name: "강북 도봉 한양아파트", type: "매매", area: "강북", price: 350, beds: 2, size: 55, floor: 8, direction: "동향", description: "조용한 주택가, 학교 근처", phone: "010-3333-3333" },
+            { id: 4, name: "서울 종로 전세", type: "전세", area: "서울", price: 200, beds: 2, size: 50, floor: 5, direction: "서향", description: "교통 편리, 직장 근처", phone: "010-4444-4444" },
+            { id: 5, name: "강남 역삼 월세", type: "월세", area: "강남", price: 50, beds: 1, size: 30, floor: 3, direction: "북향", description: "싱글 하우스, 편의점 근처", phone: "010-5555-5555" },
+            { id: 6, name: "경기 분당 신흥아파트", type: "매매", area: "경기", price: 550, beds: 3, size: 75, floor: 12, direction: "남향", description: "신축, 버스 정류장 인접", phone: "010-6666-6666" },
+            { id: 7, name: "서울 마포 오피스텔", type: "매매", area: "서울", price: 300, beds: 1, size: 40, floor: 10, direction: "동향", description: "직장/학교 가깝기, 최신식", phone: "010-7777-7777" },
+            { id: 8, name: "강북 성북 전세", type: "전세", area: "강북", price: 150, beds: 2, size: 45, floor: 4, direction: "남향", description: "조용함, 공기 좋음", phone: "010-8888-8888" },
+            { id: 9, name: "강남 압구정 월세", type: "월세", area: "강남", price: 80, beds: 2, size: 60, floor: 7, direction: "남향", description: "럭셀한 거리, 쇼핑 좋음", phone: "010-9999-9999" },
+            { id: 10, name: "경기 일산 뉴시티", type: "매매", area: "경기", price: 420, beds: 2, size: 65, floor: 11, direction: "동향", description: "신도시, 미래 가치 높음", phone: "010-1010-1010" }
         ];
 
-        function formatPrice(price, type) {
-            if (type === "월세") return `월 ${price}만원`;
-            return `${price}억원`;
+        let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+        let currentPropertyId = null;
+        let isAdminMode = false;
+
+        function saveData() {
+            localStorage.setItem('properties', JSON.stringify(properties));
+            localStorage.setItem('bookings', JSON.stringify(bookings));
         }
 
-        function render() {
-            const typeVal = document.getElementById("typeFilter").value;
-            const areaVal = document.getElementById("areaFilter").value;
-            const priceVal = document.getElementById("priceFilter").value;
+        function toggleMode() {
+            isAdminMode = !isAdminMode;
+            document.getElementById('adminPanel').classList.toggle('active');
+            document.getElementById('customerView').style.display = isAdminMode ? 'none' : 'block';
+            document.getElementById('modeText').textContent = isAdminMode ? '고객 보기' : '관리자 보기';
+            if (isAdminMode) {
+                renderAdminList();
+                renderReservations();
+            } else {
+                filterProperties();
+            }
+        }
 
-            let filtered = data.filter(item => {
+        function addProperty() {
+            const name = document.getElementById('adminName').value;
+            const type = document.getElementById('adminType').value;
+            const area = document.getElementById('adminArea').value;
+            const price = parseInt(document.getElementById('adminPrice').value);
+            const beds = parseInt(document.getElementById('adminBeds').value);
+            const size = parseInt(document.getElementById('adminSize').value);
+            const floor = parseInt(document.getElementById('adminFloor').value);
+            const direction = document.getElementById('adminDirection').value;
+            const description = document.getElementById('adminDescription').value;
+            const phone = document.getElementById('adminPhone').value;
+
+            if (!name || !price) {
+                alert('필수 정보를 입력하세요');
+                return;
+            }
+
+            const newProperty = {
+                id: Math.max(...properties.map(p => p.id), 0) + 1,
+                name, type, area, price, beds, size, floor, direction, description, phone
+            };
+
+            properties.push(newProperty);
+            saveData();
+            renderAdminList();
+
+            // Clear form
+            document.getElementById('adminName').value = '';
+            document.getElementById('adminPrice').value = '';
+            document.getElementById('adminDescription').value = '';
+            document.getElementById('adminPhone').value = '';
+            alert('매물이 등록되었습니다!');
+        }
+
+        function deleteProperty(id) {
+            if (confirm('정말 삭제하시겠습니까?')) {
+                properties = properties.filter(p => p.id !== id);
+                saveData();
+                renderAdminList();
+            }
+        }
+
+        function renderAdminList() {
+            const list = document.getElementById('adminList');
+            list.innerHTML = properties.map(p => `
+                <div class="admin-item">
+                    <div class="admin-item-info">
+                        <strong>${p.name}</strong> - ${p.type} / ${p.price}억원 / ${p.area}
+                    </div>
+                    <div class="admin-item-actions">
+                        <button class="btn btn-secondary btn-small" onclick="editProperty(${p.id})">수정</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteProperty(${p.id})">삭제</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editProperty(id) {
+            const prop = properties.find(p => p.id === id);
+            if (prop) {
+                document.getElementById('adminName').value = prop.name;
+                document.getElementById('adminType').value = prop.type;
+                document.getElementById('adminArea').value = prop.area;
+                document.getElementById('adminPrice').value = prop.price;
+                document.getElementById('adminBeds').value = prop.beds;
+                document.getElementById('adminSize').value = prop.size;
+                document.getElementById('adminFloor').value = prop.floor;
+                document.getElementById('adminDirection').value = prop.direction;
+                document.getElementById('adminDescription').value = prop.description;
+                document.getElementById('adminPhone').value = prop.phone;
+                alert('수정 후 "매물 등록"을 클릭하면 업데이트됩니다');
+            }
+        }
+
+        function renderReservations() {
+            const list = document.getElementById('reservationsList');
+            if (bookings.length === 0) {
+                list.innerHTML = '<p style="color: #999;">예약 없음</p>';
+                return;
+            }
+            list.innerHTML = bookings.map(b => `
+                <div class="reservation-item">
+                    <strong>${b.propertyName}</strong><br>
+                    👤 ${b.name} | 📞 ${b.phone}<br>
+                    📅 ${b.date} | 💬 ${b.message}
+                </div>
+            `).join('');
+        }
+
+        function filterProperties() {
+            const typeVal = document.getElementById('typeFilter').value;
+            const areaVal = document.getElementById('areaFilter').value;
+            const priceVal = document.getElementById('priceFilter').value;
+            const sizeVal = document.getElementById('sizeFilter').value;
+
+            let filtered = properties.filter(item => {
                 if (typeVal && item.type !== typeVal) return false;
                 if (areaVal && item.area !== areaVal) return false;
                 if (priceVal) {
                     const p = item.price;
-                    if (priceVal === "0-500" && p > 500) return false;
-                    if (priceVal === "500-1000" && (p < 500 || p > 1000)) return false;
-                    if (priceVal === "1000+" && p < 1000) return false;
+                    if (priceVal === "0-300" && p > 300) return false;
+                    if (priceVal === "300-600" && (p < 300 || p > 600)) return false;
+                    if (priceVal === "600+" && p < 600) return false;
+                }
+                if (sizeVal) {
+                    const s = item.size;
+                    if (sizeVal === "0-50" && s > 50) return false;
+                    if (sizeVal === "50-80" && (s < 50 || s > 80)) return false;
+                    if (sizeVal === "80+" && s < 80) return false;
                 }
                 return true;
             });
 
-            document.getElementById("listings").innerHTML = filtered.map(item => `
+            renderListings(filtered);
+        }
+
+        function sortProperties(sort) {
+            document.querySelectorAll('.sort-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const typeVal = document.getElementById('typeFilter').value;
+            const areaVal = document.getElementById('areaFilter').value;
+            const priceVal = document.getElementById('priceFilter').value;
+
+            let filtered = properties.filter(item => {
+                if (typeVal && item.type !== typeVal) return false;
+                if (areaVal && item.area !== areaVal) return false;
+                return true;
+            });
+
+            if (sort === 'latest') filtered.sort((a, b) => b.id - a.id);
+            if (sort === 'price-low') filtered.sort((a, b) => a.price - b.price);
+            if (sort === 'price-high') filtered.sort((a, b) => b.price - a.price);
+
+            renderListings(filtered);
+        }
+
+        function renderListings(items) {
+            document.getElementById('listings').innerHTML = items.map(item => `
                 <div class="card" onclick="showDetail(${item.id})">
-                    <div class="card-image">${item.type === "월세" ? "🏘️" : "🏢"}</div>
+                    <div class="card-image">
+                        🏢
+                        <div class="card-badge">${item.type}</div>
+                    </div>
                     <div class="card-body">
-                        <div class="card-type">${item.type}</div>
+                        <div class="card-type">${item.area}</div>
                         <div class="card-title">${item.name}</div>
-                        <div class="card-price">${formatPrice(item.price, item.type)}</div>
+                        <div class="card-price">${item.price}억원</div>
                         <div class="card-info">
-                            🛏️ ${item.beds}실 | 📐 ${item.size}㎡<br>
-                            📍 ${item.area}
+                            🛏️ ${item.beds}실 | 📐 ${item.size}㎡ | 🏗️ ${item.floor}층<br>
+                            🧭 ${item.direction} | 💬 ${item.description.substring(0, 20)}...
+                        </div>
+                        <div class="card-footer">
+                            <button class="btn btn-primary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">상세보기</button>
+                            <button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); showDetail(${item.id})">예약</button>
                         </div>
                     </div>
                 </div>
-            `).join("");
+            `).join('');
         }
 
         function showDetail(id) {
-            const item = data.find(d => d.id === id);
-            document.getElementById("modalBody").innerHTML = `
-                <h2>${item.name}</h2>
-                <div style="margin-top: 15px; line-height: 2;">
-                    <p><strong>거래 유형:</strong> ${item.type}</p>
-                    <p><strong>가격:</strong> ${formatPrice(item.price, item.type)}</p>
-                    ${item.type === "월세" ? `<p><strong>보증금:</strong> ${item.deposit}만원</p>` : ""}
-                    <p><strong>위치:</strong> ${item.area}</p>
-                    <p><strong>침실:</strong> ${item.beds}실</p>
-                    <p><strong>면적:</strong> ${item.size}㎡</p>
-                </div>
-                <button onclick="alert('문의되었습니다!')" style="margin-top: 15px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">문의하기</button>
+            const item = properties.find(p => p.id === id);
+            if (!item) return;
+            currentPropertyId = id;
+            document.getElementById('modalTitle').textContent = item.name;
+            document.getElementById('modalBody').innerHTML = `
+                <p><strong>거래 유형:</strong> ${item.type}</p>
+                <p><strong>가격:</strong> ${item.price}억원</p>
+                <p><strong>위치:</strong> ${item.area}</p>
+                <p><strong>침실:</strong> ${item.beds}실</p>
+                <p><strong>면적:</strong> ${item.size}㎡</p>
+                <p><strong>층수:</strong> ${item.floor}층</p>
+                <p><strong>방향:</strong> ${item.direction}</p>
+                <p><strong>상세정보:</strong> ${item.description}</p>
+                <p><strong>연락처:</strong> ${item.phone}</p>
             `;
-            document.getElementById("modal").classList.add("active");
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function submitBooking() {
+            const name = document.getElementById('bookingName').value;
+            const phone = document.getElementById('bookingPhone').value;
+            const date = document.getElementById('bookingDate').value;
+            const message = document.getElementById('bookingMessage').value;
+
+            if (!name || !phone || !date) {
+                alert('필수 정보를 입력하세요');
+                return;
+            }
+
+            const propertyName = properties.find(p => p.id === currentPropertyId)?.name;
+            bookings.push({ propertyName, name, phone, date, message });
+            saveData();
+            alert('예약이 신청되었습니다! 담당자가 연락드리겠습니다.');
+            closeModal();
+
+            // Clear form
+            document.getElementById('bookingName').value = '';
+            document.getElementById('bookingPhone').value = '';
+            document.getElementById('bookingDate').value = '';
+            document.getElementById('bookingMessage').value = '';
         }
 
         function closeModal() {
-            document.getElementById("modal").classList.remove("active");
+            document.getElementById('modal').classList.remove('active');
         }
 
-        document.getElementById("typeFilter").addEventListener("change", render);
-        document.getElementById("areaFilter").addEventListener("change", render);
-        document.getElementById("priceFilter").addEventListener("change", render);
-        window.addEventListener("click", (e) => {
-            if (e.target.id === "modal") closeModal();
-        });
+        window.onclick = (e) => {
+            if (e.target.id === 'modal') closeModal();
+        };
 
-        render();
+        // Initial render
+        filterProperties();
     </script>
 </body>
 </html>
