@@ -117,61 +117,50 @@
 
         /* Hero Banner */
         .hero {
-            background: linear-gradient(135deg, rgba(13, 115, 119, 0.3) 0%, rgba(20, 160, 133, 0.3) 100%);
+            background: url('다운로드.jpg') center/cover no-repeat;
             color: white;
-            padding: 30px 20px;
+            padding: 0;
             text-align: center;
             position: relative;
             overflow: hidden;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            min-height: 350px;
-            align-items: center;
-            justify-items: center;
+            width: 100%;
+            height: 500px;
+            animation: fullSlide 50s linear infinite;
+            background-attachment: scroll;
+        }
+
+        @keyframes fullSlide {
+            0%, 10% { background-image: url('다운로드.jpg'); }
+            10.5%, 20% { background-image: url('다운로드 (1).jpg'); }
+            20.5%, 30% { background-image: url('다운로드 (2).jpg'); }
+            30.5%, 40% { background-image: url('다운로드 (3).jpg'); }
+            40.5%, 50% { background-image: url('다운로드 (4).jpg'); }
+            50.5%, 60% { background-image: url('다운로드 (5).jpg'); }
+            60.5%, 70% { background-image: url('다운로드 (6).jpg'); }
+            70.5%, 80% { background-image: url('다운로드 (7).jpg'); }
+            80.5%, 90% { background-image: url('다운로드 (8).jpg'); }
+            90.5%, 100% { background-image: url('다운로드 (9).jpg'); }
         }
 
         .hero-image {
-            background-size: contain;
-            background-position: center;
-            background-repeat: no-repeat;
-            width: 100%;
-            height: 300px;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-            animation: imgFade 18s linear infinite;
+            display: none;
         }
 
         .hero-image:nth-child(1) {
-            animation: imgFade1 18s linear infinite;
+            display: none;
         }
 
         .hero-image:nth-child(2) {
-            animation: imgFade2 18s linear infinite;
+            display: none;
         }
 
         .hero-image:nth-child(3) {
-            animation: imgFade3 18s linear infinite;
+            display: none;
         }
 
-        @keyframes imgFade1 {
-            0%, 32% { background-image: url('다운로드.jpg'); }
-            33%, 65% { background-image: url('다운로드 (1).jpg'); }
-            66%, 100% { background-image: url('다운로드 (2).jpg'); }
-        }
-
-        @keyframes imgFade2 {
-            0%, 32% { background-image: url('다운로드 (3).jpg'); }
-            33%, 65% { background-image: url('다운로드 (4).jpg'); }
-            66%, 100% { background-image: url('다운로드 (5).jpg'); }
-        }
-
-        @keyframes imgFade3 {
-            0%, 32% { background-image: url('다운로드 (6).jpg'); }
-            33%, 65% { background-image: url('다운로드.jpg'); }
-            66%, 100% { background-image: url('다운로드 (1).jpg'); }
-        }
+        @keyframes imgFade1 { }
+        @keyframes imgFade2 { }
+        @keyframes imgFade3 { }
 
         @keyframes slideInDown {
             from { opacity: 0; transform: translateY(-20px); }
@@ -757,11 +746,7 @@
     </header>
 
     <!-- Hero Banner -->
-    <div class="hero">
-        <div class="hero-image"></div>
-        <div class="hero-image"></div>
-        <div class="hero-image"></div>
-    </div>
+    <div class="hero"></div>
 
     <!-- Hero Title -->
     <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 40px 20px; text-align: center;">
