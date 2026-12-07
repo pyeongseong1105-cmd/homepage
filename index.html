@@ -6,7 +6,9 @@
     <title>부동산 거래 플랫폼</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDummy&libraries=places"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -738,6 +740,28 @@
         body.dark-mode .filters {
             border-color: rgba(13, 115, 119, 0.3);
         }
+
+        /* Map Styles */
+        #mapContainer {
+            width: 100%;
+            height: 600px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .leaflet-container {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        .map-marker-popup {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 13px;
+        }
+
+        .map-marker-popup strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
     </style>
 </head>
 <body>
@@ -797,6 +821,10 @@
         <div class="quick-action" onclick="showChat()">
             <i class="fas fa-comments"></i>
             <span>실시간 채팅</span>
+        </div>
+        <div class="quick-action" onclick="showMap()">
+            <i class="fas fa-map-location-dot"></i>
+            <span>지도보기</span>
         </div>
     </div>
 
@@ -961,6 +989,17 @@
                 <input type="text" id="chatInput" placeholder="메시지를 입력하세요..." style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
                 <button class="btn btn-primary btn-small" onclick="sendMessage()">전송</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Map Modal -->
+    <div class="modal" id="mapModal">
+        <div class="modal-content" style="max-width: 1000px; width: 95%;">
+            <div class="modal-header">
+                <h2>🗺️ 주변 매물 지도</h2>
+                <button class="modal-close" onclick="closeMapModal()">×</button>
+            </div>
+            <div id="mapContainer"></div>
         </div>
     </div>
 
@@ -1249,6 +1288,65 @@
             document.getElementById('chatModal').classList.remove('active');
         }
 
+        let mapInstance = null;
+
+        function showMap() {
+            document.getElementById('mapModal').classList.add('active');
+            setTimeout(() => {
+                if (!mapInstance) {
+                    initMap();
+                }
+            }, 100);
+        }
+
+        function closeMapModal() {
+            document.getElementById('mapModal').classList.remove('active');
+        }
+
+        function initMap() {
+            const mapContainer = document.getElementById('mapContainer');
+            mapContainer.innerHTML = '';
+            mapInstance = L.map(mapContainer).setView([37.0325, 127.0313], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(mapInstance);
+
+            properties.forEach((prop, idx) => {
+                const lats = [37.0325, 37.4979, 37.5665, 37.5633, 37.4979, 37.1234, 37.5505, 37.5894, 37.4979, 37.1891];
+                const lngs = [127.0313, 126.8292, 126.9779, 127.0022, 126.8292, 127.1095, 126.9617, 126.9241, 126.8292, 127.1082];
+
+                const markerColor = prop.price > 500 ? '#d32f2f' : prop.price > 300 ? '#E8A13D' : '#4CAF50';
+                const markerHtml = `
+                    <div style="background: ${markerColor}; color: white; padding: 6px 10px; border-radius: 4px; font-weight: 600; font-size: 12px; white-space: nowrap;">
+                        ${prop.price}억
+                    </div>
+                `;
+
+                L.marker([lats[idx], lngs[idx]], {
+                    icon: L.divIcon({
+                        html: markerHtml,
+                        className: 'map-marker',
+                        iconSize: [70, 30]
+                    })
+                }).addTo(mapInstance).bindPopup(`
+                    <div class="map-marker-popup">
+                        <strong>${prop.name}</strong><br>
+                        💰 ${prop.price}억원<br>
+                        📐 ${prop.size}㎡<br>
+                        📍 ${prop.area}
+                    </div>
+                `);
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            if (mapInstance) {
+                mapInstance.invalidateSize();
+            }
+        });
+
         function openCalculator(type) {
             if (type === 'loan') {
                 const amount = prompt('대출 금액을 입력하세요 (억원):');
@@ -1334,6 +1432,7 @@
         window.onclick = (e) => {
             if (e.target.id === 'modal') closeModal();
             if (e.target.id === 'chatModal') closeChatModal();
+            if (e.target.id === 'mapModal') closeMapModal();
         };
 
         if (localStorage.getItem('darkMode') === 'true') {
