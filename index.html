@@ -885,6 +885,13 @@
         </div>
     </div>
 
+    <!-- Admin Mode Panel -->
+    <div id="adminPanel" style="display: none; max-width: 1400px; margin: 20px auto; padding: 20px; background: #fff3cd; border: 2px solid #ffc107; border-radius: 8px; text-align: center;">
+        <h3 style="margin-bottom: 15px; color: #333;">👨‍💼 관리자 모드 활성화</h3>
+        <button class="btn btn-primary" onclick="showAddPropertyModal()" style="background: #ffc107; color: #333; border: none;">➕ 새 매물 추가</button>
+        <button class="btn btn-secondary" style="margin-left: 10px;">📊 통계 보기</button>
+    </div>
+
     <!-- Listings -->
     <div class="listings" id="listings"></div>
 
@@ -1003,6 +1010,36 @@
         </div>
     </div>
 
+    <!-- Add Property Modal -->
+    <div class="modal" id="addPropertyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ 새 매물 추가</h2>
+                <button class="modal-close" onclick="closeAddPropertyModal()">×</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <input type="text" id="propName" placeholder="매물명" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                <select id="propType" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="매매">매매</option>
+                    <option value="전세">전세</option>
+                    <option value="월세">월세</option>
+                </select>
+                <input type="number" id="propPrice" placeholder="가격 (억원)" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                <input type="number" id="propBeds" placeholder="침실 수" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                <input type="number" id="propSize" placeholder="면적 (㎡)" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                <select id="propArea" style="padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="">지역 선택</option>
+                    <option value="서울">서울</option>
+                    <option value="강남">강남</option>
+                    <option value="강북">강북</option>
+                    <option value="경기">경기</option>
+                </select>
+            </div>
+            <textarea id="propDesc" placeholder="상세정보" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 4px; margin-top: 15px; font-family: inherit;"></textarea>
+            <button class="btn btn-primary" onclick="addNewProperty()" style="width: 100%; margin-top: 15px;">추가하기</button>
+        </div>
+    </div>
+
     <script>
         let properties = JSON.parse(localStorage.getItem('properties')) || [
             { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60, floor: 15, direction: "남향", description: "최신식 설비, 환기 좋음, 조용한 주택가", phone: "010-1111-1111", rating: 4.5, reviews: ["깨끗하고 조용해요", "교통 편리합니다"] },
@@ -1083,8 +1120,64 @@
 
         function toggleMode() {
             isAdminMode = !isAdminMode;
+            const adminPanel = document.getElementById('adminPanel');
+            adminPanel.style.display = isAdminMode ? 'block' : 'none';
             const modeText = isAdminMode ? '✅ 관리자 모드 ON' : '👤 고객 모드';
             alert(modeText);
+        }
+
+        function showAddPropertyModal() {
+            document.getElementById('addPropertyModal').classList.add('active');
+        }
+
+        function closeAddPropertyModal() {
+            document.getElementById('addPropertyModal').classList.remove('active');
+        }
+
+        function addNewProperty() {
+            const name = document.getElementById('propName').value;
+            const type = document.getElementById('propType').value;
+            const price = parseInt(document.getElementById('propPrice').value);
+            const beds = parseInt(document.getElementById('propBeds').value);
+            const size = parseInt(document.getElementById('propSize').value);
+            const area = document.getElementById('propArea').value;
+            const desc = document.getElementById('propDesc').value;
+
+            if (!name || !type || !price || !beds || !size || !area) {
+                alert('모든 필드를 입력하세요!');
+                return;
+            }
+
+            const newProperty = {
+                id: properties.length + 1,
+                name: name,
+                type: type,
+                area: area,
+                price: price,
+                beds: beds,
+                size: size,
+                floor: 1,
+                direction: "남향",
+                description: desc,
+                phone: "010-0000-0000",
+                rating: 4.5,
+                reviews: ["새로 등록된 매물"]
+            };
+
+            properties.push(newProperty);
+            saveData();
+
+            // 폼 초기화
+            document.getElementById('propName').value = '';
+            document.getElementById('propPrice').value = '';
+            document.getElementById('propBeds').value = '';
+            document.getElementById('propSize').value = '';
+            document.getElementById('propArea').value = '';
+            document.getElementById('propDesc').value = '';
+
+            closeAddPropertyModal();
+            filterProperties();
+            alert('✅ 매물이 추가되었습니다!');
         }
 
         function filterByType(type, e) {
@@ -1434,6 +1527,7 @@
             if (e.target.id === 'modal') closeModal();
             if (e.target.id === 'chatModal') closeChatModal();
             if (e.target.id === 'mapModal') closeMapModal();
+            if (e.target.id === 'addPropertyModal') closeAddPropertyModal();
         };
 
         if (localStorage.getItem('darkMode') === 'true') {
