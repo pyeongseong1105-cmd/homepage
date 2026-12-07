@@ -123,31 +123,27 @@
             text-align: center;
             position: relative;
             overflow: hidden;
-            animation: bgSlide 15s ease-in-out infinite;
-            background-size: 110%;
+            animation: bgFade 20s linear infinite;
+            background-size: cover;
             background-position: center;
+            background-attachment: fixed;
         }
 
-        @keyframes bgSlide {
+        @keyframes bgFade {
             0%, 100% {
                 background-image: url('apt1.webp');
-                background-position: center;
             }
             20% {
                 background-image: url('apt2.webp');
-                background-position: center;
             }
             40% {
                 background-image: url('apt3.webp');
-                background-position: center;
             }
             60% {
                 background-image: url('apt4.webp');
-                background-position: center;
             }
             80% {
                 background-image: url('apt5.webp');
-                background-position: center;
             }
         }
 
