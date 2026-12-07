@@ -233,40 +233,76 @@
         /* Quick Actions */
         .quick-actions {
             max-width: 1400px;
-            margin: 20px auto;
+            margin: 25px auto;
             padding: 0 20px;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
+            gap: 15px;
         }
 
         .quick-action {
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
+            background: linear-gradient(135deg, #fff9e6 0%, #fff5cc 100%);
+            padding: 20px 15px;
+            border-radius: 12px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.3s;
-            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid rgba(255, 193, 7, 0.3);
+            box-shadow: 0 4px 12px rgba(255, 184, 82, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
         .quick-action:hover {
-            border-color: var(--primary);
-            transform: translateY(-4px);
-            box-shadow: 0 8px 16px rgba(13, 115, 119, 0.15);
+            border-color: var(--secondary);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 12px 24px rgba(20, 160, 133, 0.25);
+            background: linear-gradient(135deg, #ffeb99 0%, #ffe680 100%);
+        }
+
+        .quick-action:hover::before {
+            opacity: 1;
         }
 
         .quick-action i {
-            font-size: 24px;
-            color: var(--primary);
-            margin-bottom: 8px;
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #ff9800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
             display: block;
+            transition: all 0.3s;
+            filter: drop-shadow(0 2px 4px rgba(20, 160, 133, 0.2));
+        }
+
+        .quick-action:hover i {
+            filter: drop-shadow(0 4px 8px rgba(20, 160, 133, 0.4));
+            transform: scale(1.2);
         }
 
         .quick-action span {
             font-weight: 600;
-            color: var(--text-dark);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             font-size: 13px;
+            display: block;
+            position: relative;
+            z-index: 1;
         }
 
         /* Filters */
