@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>부동산 홈페이지</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { background: #2c3e50; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        h1 { font-size: 28px; }
+        .filters { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; }
+        .filter-group label { font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        .filter-group select { padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+        .listings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .card-image { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 150px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; }
+        .card-body { padding: 15px; }
+        .card-title { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+        .card-type { display: inline-block; background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-bottom: 8px; }
+        .card-price { font-size: 18px; font-weight: 700; color: #2c3e50; margin-bottom: 5px; }
+        .card-info { font-size: 13px; color: #666; line-height: 1.6; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 30px; border-radius: 8px; max-width: 500px; width: 90%; }
+        .modal-close { float: right; font-size: 24px; cursor: pointer; }
+        .modal-close:hover { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 부동산 거래</h1>
+            <p style="margin-top: 5px; opacity: 0.9;">매매, 전세, 월세 한눈에</p>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>거래 유형</label>
+                <select id="typeFilter">
+                    <option value="">전체</option>
+                    <option value="매매">매매</option>
+                    <option value="전세">전세</option>
+                    <option value="월세">월세</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>지역</label>
+                <select id="areaFilter">
+                    <option value="">전체</option>
+                    <option value="서울">서울</option>
+                    <option value="강남">강남</option>
+                    <option value="강북">강북</option>
+                    <option value="경기">경기</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>가격대</label>
+                <select id="priceFilter">
+                    <option value="">전체</option>
+                    <option value="0-500">~5억</option>
+                    <option value="500-1000">5억~10억</option>
+                    <option value="1000+">10억+</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="listings" id="listings"></div>
+    </div>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { id: 1, name: "서울 송파 신일아파트", type: "매매", area: "서울", price: 450, beds: 2, size: 60 },
+            { id: 2, name: "강남 대치 럭셀아파트", type: "매매", area: "강남", price: 850, beds: 3, size: 85 },
+            { id: 3, name: "강북 도봉 한양아파트", type: "매매", area: "강북", price: 350, beds: 2, size: 55 },
+            { id: 4, name: "서울 종로 전세", type: "전세", area: "서울", price: 200, beds: 2, size: 50 },
+            { id: 5, name: "강남 역삼 월세", type: "월세", area: "강남", price: 50, beds: 1, size: 30, deposit: 500 },
+            { id: 6, name: "경기 분당 신흥아파트", type: "매매", area: "경기", price: 550, beds: 3, size: 75 },
+            { id: 7, name: "서울 마포 오피스텔", type: "매매", area: "서울", price: 300, beds: 1, size: 40 },
+            { id: 8, name: "강북 성북 전세", type: "전세", area: "강북", price: 150, beds: 2, size: 45 },
+            { id: 9, name: "강남 압구정 월세", type: "월세", area: "강남", price: 80, beds: 2, size: 60, deposit: 2000 },
+            { id: 10, name: "경기 일산 뉴시티", type: "매매", area: "경기", price: 420, beds: 2, size: 65 }
+        ];
+
+        function formatPrice(price, type) {
+            if (type === "월세") return `월 ${price}만원`;
+            return `${price}억원`;
+        }
+
+        function render() {
+            const typeVal = document.getElementById("typeFilter").value;
+            const areaVal = document.getElementById("areaFilter").value;
+            const priceVal = document.getElementById("priceFilter").value;
+
+            let filtered = data.filter(item => {
+                if (typeVal && item.type !== typeVal) return false;
+                if (areaVal && item.area !== areaVal) return false;
+                if (priceVal) {
+                    const p = item.price;
+                    if (priceVal === "0-500" && p > 500) return false;
+                    if (priceVal === "500-1000" && (p < 500 || p > 1000)) return false;
+                    if (priceVal === "1000+" && p < 1000) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("listings").innerHTML = filtered.map(item => `
+                <div class="card" onclick="showDetail(${item.id})">
+                    <div class="card-image">${item.type === "월세" ? "🏘️" : "🏢"}</div>
+                    <div class="card-body">
+                        <div class="card-type">${item.type}</div>
+                        <div class="card-title">${item.name}</div>
+                        <div class="card-price">${formatPrice(item.price, item.type)}</div>
+                        <div class="card-info">
+                            🛏️ ${item.beds}실 | 📐 ${item.size}㎡<br>
+                            📍 ${item.area}
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function showDetail(id) {
+            const item = data.find(d => d.id === id);
+            document.getElementById("modalBody").innerHTML = `
+                <h2>${item.name}</h2>
+                <div style="margin-top: 15px; line-height: 2;">
+                    <p><strong>거래 유형:</strong> ${item.type}</p>
+                    <p><strong>가격:</strong> ${formatPrice(item.price, item.type)}</p>
+                    ${item.type === "월세" ? `<p><strong>보증금:</strong> ${item.deposit}만원</p>` : ""}
+                    <p><strong>위치:</strong> ${item.area}</p>
+                    <p><strong>침실:</strong> ${item.beds}실</p>
+                    <p><strong>면적:</strong> ${item.size}㎡</p>
+                </div>
+                <button onclick="alert('문의되었습니다!')" style="margin-top: 15px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer;">문의하기</button>
+            `;
+            document.getElementById("modal").classList.add("active");
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.remove("active");
+        }
+
+        document.getElementById("typeFilter").addEventListener("change", render);
+        document.getElementById("areaFilter").addEventListener("change", render);
+        document.getElementById("priceFilter").addEventListener("change", render);
+        window.addEventListener("click", (e) => {
+            if (e.target.id === "modal") closeModal();
+        });
+
+        render();
+    </script>
+</body>
+</html>
