@@ -117,43 +117,60 @@
 
         /* Hero Banner */
         .hero {
-            background: url('다운로드.jpg') center/contain no-repeat;
+            background: linear-gradient(135deg, rgba(13, 115, 119, 0.3) 0%, rgba(20, 160, 133, 0.3) 100%);
             color: white;
-            padding: 80px 20px;
+            padding: 30px 20px;
             text-align: center;
             position: relative;
             overflow: hidden;
-            animation: bgFade 42s ease-in-out infinite;
-            background-position: center;
-            background-attachment: scroll;
-            min-height: 400px;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            min-height: 350px;
             align-items: center;
-            justify-content: center;
+            justify-items: center;
         }
 
-        @keyframes bgFade {
-            0%, 12% {
-                background-image: url('다운로드.jpg');
-            }
-            13%, 25% {
-                background-image: url('다운로드 (1).jpg');
-            }
-            26%, 38% {
-                background-image: url('다운로드 (2).jpg');
-            }
-            39%, 51% {
-                background-image: url('다운로드 (3).jpg');
-            }
-            52%, 64% {
-                background-image: url('다운로드 (4).jpg');
-            }
-            65%, 77% {
-                background-image: url('다운로드 (5).jpg');
-            }
-            78%, 100% {
-                background-image: url('다운로드 (6).jpg');
-            }
+        .hero-image {
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            width: 100%;
+            height: 300px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            animation: imgFade 18s linear infinite;
+        }
+
+        .hero-image:nth-child(1) {
+            animation: imgFade1 18s linear infinite;
+        }
+
+        .hero-image:nth-child(2) {
+            animation: imgFade2 18s linear infinite;
+        }
+
+        .hero-image:nth-child(3) {
+            animation: imgFade3 18s linear infinite;
+        }
+
+        @keyframes imgFade1 {
+            0%, 32% { background-image: url('다운로드.jpg'); }
+            33%, 65% { background-image: url('다운로드 (1).jpg'); }
+            66%, 100% { background-image: url('다운로드 (2).jpg'); }
+        }
+
+        @keyframes imgFade2 {
+            0%, 32% { background-image: url('다운로드 (3).jpg'); }
+            33%, 65% { background-image: url('다운로드 (4).jpg'); }
+            66%, 100% { background-image: url('다운로드 (5).jpg'); }
+        }
+
+        @keyframes imgFade3 {
+            0%, 32% { background-image: url('다운로드 (6).jpg'); }
+            33%, 65% { background-image: url('다운로드.jpg'); }
+            66%, 100% { background-image: url('다운로드 (1).jpg'); }
         }
 
         @keyframes slideInDown {
@@ -741,11 +758,16 @@
 
     <!-- Hero Banner -->
     <div class="hero">
-        <div class="hero-content">
-            <h1>지제역푸르지오</h1>
-            <p>부동산공인중개사사무소</p>
-            <button class="hero-cta" onclick="document.querySelector('#typeFilter').focus()">🏘️ 매물 보러가기</button>
-        </div>
+        <div class="hero-image"></div>
+        <div class="hero-image"></div>
+        <div class="hero-image"></div>
+    </div>
+
+    <!-- Hero Title -->
+    <div style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 40px 20px; text-align: center;">
+        <h1 style="font-size: 48px; margin-bottom: 10px;">지제역푸르지오</h1>
+        <p style="font-size: 18px; margin-bottom: 25px;">부동산공인중개사사무소</p>
+        <button class="hero-cta" onclick="document.querySelector('#typeFilter').focus()">🏘️ 매물 보러가기</button>
     </div>
 
     <!-- Quick Actions -->
