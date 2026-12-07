@@ -117,32 +117,25 @@
 
         /* Hero Banner */
         .hero {
-            background: linear-gradient(135deg, rgba(13, 115, 119, 0.8) 0%, rgba(20, 160, 133, 0.8) 100%),
-                        linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.6)),
-                        url('apt1.webp') center/cover;
+            background: url('apt1.webp') center/cover;
             color: white;
-            padding: 120px 20px;
+            padding: 150px 20px;
             text-align: center;
             position: relative;
             overflow: hidden;
-            animation: slideInDown 0.6s ease, bgSlideshow 10s infinite;
-            background-blend-mode: overlay;
-            background-size: cover;
+            animation: bgSlide 12s ease-in-out infinite;
+            background-size: 110%;
             background-position: center;
         }
 
-        @keyframes bgSlideshow {
+        @keyframes bgSlide {
             0%, 100% {
-                background-image:
-                    linear-gradient(135deg, rgba(13, 115, 119, 0.8) 0%, rgba(20, 160, 133, 0.8) 100%),
-                    linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.6)),
-                    url('apt1.webp');
+                background-image: url('apt1.webp');
+                background-position: center;
             }
             50% {
-                background-image:
-                    linear-gradient(135deg, rgba(13, 115, 119, 0.8) 0%, rgba(20, 160, 133, 0.8) 100%),
-                    linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.6)),
-                    url('apt2.webp');
+                background-image: url('apt2.webp');
+                background-position: center;
             }
         }
 
@@ -152,27 +145,11 @@
         }
 
         .hero::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 400px;
-            height: 400px;
-            background: rgba(255,255,255,0.15);
-            border-radius: 50%;
-            transform: translate(100px, -100px);
+            display: none;
         }
 
         .hero::after {
-            content: "";
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 300px;
-            height: 300px;
-            background: rgba(255,255,255,0.15);
-            border-radius: 50%;
-            transform: translate(-50px, 50px);
+            display: none;
         }
 
         .hero-content {
@@ -180,6 +157,7 @@
             margin: 0 auto;
             position: relative;
             z-index: 1;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
         }
 
         .hero h1 {
