@@ -117,38 +117,41 @@
 
         /* Hero Banner */
         .hero {
-            background: url('다운로드.jpg') center/cover;
+            background: url('다운로드.jpg') center/contain no-repeat;
             color: white;
-            padding: 150px 20px;
+            padding: 80px 20px;
             text-align: center;
             position: relative;
             overflow: hidden;
-            animation: bgFade 28s linear infinite;
-            background-size: cover;
+            animation: bgFade 42s ease-in-out infinite;
             background-position: center;
-            background-attachment: fixed;
+            background-attachment: scroll;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         @keyframes bgFade {
-            0%, 100% {
+            0%, 12% {
                 background-image: url('다운로드.jpg');
             }
-            14.3% {
+            13%, 25% {
                 background-image: url('다운로드 (1).jpg');
             }
-            28.6% {
+            26%, 38% {
                 background-image: url('다운로드 (2).jpg');
             }
-            42.9% {
+            39%, 51% {
                 background-image: url('다운로드 (3).jpg');
             }
-            57.2% {
+            52%, 64% {
                 background-image: url('다운로드 (4).jpg');
             }
-            71.5% {
+            65%, 77% {
                 background-image: url('다운로드 (5).jpg');
             }
-            85.8% {
+            78%, 100% {
                 background-image: url('다운로드 (6).jpg');
             }
         }
