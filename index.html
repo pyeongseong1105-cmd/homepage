@@ -67,7 +67,7 @@
         .listings { max-width: 1400px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
         .card { background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
         .card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
-        .card-image { background: linear-gradient(135deg, #14a085 0%, #0d7377 100%); height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 60px; position: relative; overflow: hidden; }
+        .card-image { background: linear-gradient(135deg, rgba(20, 160, 133, 0.7) 0%, rgba(13, 115, 119, 0.7) 100%), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><defs><pattern id="trees" x="0" y="0" width="100" height="200" patternUnits="userSpaceOnUse"><path d="M 30 150 Q 20 120 30 80 Q 40 120 50 150" fill="%23228B22" opacity="0.6"/><path d="M 70 160 Q 55 110 70 60 Q 85 110 100 160" fill="%232d5016" opacity="0.5"/><path d="M 150 155 Q 140 100 150 50 Q 160 100 170 155" fill="%23228B22" opacity="0.6"/><path d="M 220 160 Q 200 110 220 70 Q 240 110 260 160" fill="%232d5016" opacity="0.5"/><path d="M 310 150 Q 300 120 310 80 Q 320 120 330 150" fill="%23228B22" opacity="0.6"/></pattern></defs><rect fill="%234a9d6f" width="400" height="200"/><rect fill="url(%23trees)" width="400" height="200"/></svg>') center/cover; height: 200px; display: flex; align-items: center; justify-content: center; color: white; font-size: 60px; position: relative; overflow: hidden; }
         .card-badge { position: absolute; top: 12px; right: 12px; background: #d32f2f; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
         .card-body { padding: 20px; }
         .card-title { font-size: 16px; font-weight: 700; color: #333; margin-bottom: 8px; }
@@ -121,7 +121,11 @@
             <div class="header-nav">
                 <a href="#" onclick="toggleMode()">관리자</a>
                 <a href="#">고객지원</a>
-                <button class="header-btn" onclick="document.getElementById('modal').classList.add('active')">상담신청</button>
+                <span id="navLogin" style="font-size: 13px; color: #666; margin-right: 10px;">
+                    <span id="loginStatus">로그인하기</span>
+                    <a href="#" onclick="toggleLogin(event)" id="loginLink" style="color: #0d7377; font-weight: 600;">네이버</a>
+                </span>
+                <button class="header-btn" onclick="checkLoginBeforeBooking()">상담신청</button>
             </div>
         </div>
     </header>
@@ -206,7 +210,7 @@
                         <option value="서울">서울</option>
                         <option value="강남">강남</option>
                         <option value="강북">강북</option>
-                        <option value="경기">경기</option>
+                        <option value="경기" selected>경기 (평택시)</option>
                     </select>
                 </div>
                 <div class="filter-group">
@@ -278,8 +282,12 @@
             <div class="modal-detail" id="modalBody"></div>
             <div class="contact-form">
                 <h3>예약 신청</h3>
-                <div class="form-group"><label>이름</label><input type="text" id="bookingName" placeholder="이름"></div>
-                <div class="form-group"><label>연락처</label><input type="tel" id="bookingPhone" placeholder="010-1234-5678"></div>
+                <div id="loginWarning" style="background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 4px; margin-bottom: 15px; display: none; color: #856404;">
+                    <strong>⚠️ 로그인 필요</strong><br>
+                    예약하려면 <a href="#" onclick="toggleLogin(event); return false;" style="color: #0d7377; font-weight: 600;">네이버 로그인</a>이 필요합니다.
+                </div>
+                <div class="form-group"><label>이름 <span id="nameStatus" style="color: #0d7377; font-size: 12px;"></span></label><input type="text" id="bookingName" placeholder="이름"></div>
+                <div class="form-group"><label>연락처 <span id="phoneStatus" style="color: #0d7377; font-size: 12px;"></span></label><input type="tel" id="bookingPhone" placeholder="010-1234-5678"></div>
                 <div class="form-group"><label>방문 희망일</label><input type="date" id="bookingDate"></div>
                 <div class="form-group"><label>문의사항</label><textarea id="bookingMessage" placeholder="추가 문의사항" rows="3"></textarea></div>
                 <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="submitBooking()">예약 신청</button>
@@ -304,6 +312,8 @@
         let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
         let currentPropertyId = null;
         let isAdminMode = false;
+        let isLoggedIn = JSON.parse(localStorage.getItem('isLoggedIn')) || false;
+        let userData = JSON.parse(localStorage.getItem('userData')) || { name: '', phone: '' };
 
         function saveData() {
             localStorage.setItem('properties', JSON.stringify(properties));
@@ -443,6 +453,50 @@
             `).join('');
         }
 
+        function updateLoginUI() {
+            const loginLink = document.getElementById('loginLink');
+            const loginStatus = document.getElementById('loginStatus');
+            if (isLoggedIn) {
+                loginStatus.textContent = `${userData.name}님 로그인 | `;
+                loginLink.textContent = '로그아웃';
+            } else {
+                loginStatus.textContent = '로그인하기 ';
+                loginLink.textContent = '네이버';
+            }
+        }
+
+        function toggleLogin(e) {
+            e.preventDefault();
+            if (isLoggedIn) {
+                isLoggedIn = false;
+                userData = { name: '', phone: '' };
+                localStorage.setItem('isLoggedIn', false);
+                localStorage.setItem('userData', JSON.stringify(userData));
+                updateLoginUI();
+                alert('로그아웃 되었습니다!');
+            } else {
+                const name = prompt('이름을 입력하세요:');
+                if (!name) return;
+                const phone = prompt('전화번호를 입력하세요 (예: 010-1234-5678):');
+                if (!phone) return;
+                isLoggedIn = true;
+                userData = { name, phone };
+                localStorage.setItem('isLoggedIn', true);
+                localStorage.setItem('userData', JSON.stringify(userData));
+                updateLoginUI();
+                alert(`${name}님 로그인되었습니다!`);
+            }
+        }
+
+        function checkLoginBeforeBooking() {
+            if (!isLoggedIn) {
+                alert('로그인 후 이용 가능합니다!');
+                toggleLogin({preventDefault: () => {}});
+                return;
+            }
+            document.getElementById('modal').classList.add('active');
+        }
+
         function showDetail(id) {
             const item = properties.find(p => p.id === id);
             if (!item) return;
@@ -459,6 +513,19 @@
                 <p><strong>상세정보:</strong> ${item.description}</p>
                 <p><strong>연락처:</strong> ${item.phone}</p>
             `;
+            if (isLoggedIn) {
+                document.getElementById('bookingName').value = userData.name;
+                document.getElementById('bookingPhone').value = userData.phone;
+                document.getElementById('nameStatus').textContent = '(자동 입력됨)';
+                document.getElementById('phoneStatus').textContent = '(자동 입력됨)';
+                document.getElementById('loginWarning').style.display = 'none';
+            } else {
+                document.getElementById('bookingName').value = '';
+                document.getElementById('bookingPhone').value = '';
+                document.getElementById('nameStatus').textContent = '';
+                document.getElementById('phoneStatus').textContent = '';
+                document.getElementById('loginWarning').style.display = 'block';
+            }
             document.getElementById('modal').classList.add('active');
         }
 
@@ -499,6 +566,8 @@
             alert(type === 'buyer' ? '구매/임차 상담 신청 준비 중입니다' : '판매/임대 상담 신청 준비 중입니다');
         }
 
+        updateLoginUI();
+        document.getElementById('areaFilter').value = '경기';
         filterProperties();
     </script>
 </body>
