@@ -144,7 +144,7 @@ svg text{font-family:Jua,sans-serif}
 </div>
 <div class="lower">
  <div class="card">
-  <div class="thead"><h2>품목별 재고</h2><input id="q" type="search" placeholder="품번·품명·규격·위치 검색" aria-label="품목 검색"></div>
+  <div class="thead"><h2 id="thd">품목별 재고</h2><input id="q" type="search" placeholder="품번·품명·규격·위치 검색" aria-label="품목 검색"></div>
   <div class="chips" id="flt" style="margin:0 0 8px"></div>
   <div class="scroll"><table><thead><tr><th>품번</th><th>품명</th><th class="num">보유</th><th class="num">안전</th><th class="num hide-s mi">미납</th><th class="hide-s">위치</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
@@ -311,13 +311,15 @@ function renderAlarms(){
  ${S.alarms.length?`<div class="meta" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">울린 알람<br>${S.alarms.slice(0,3).map(a=>`${fmt(a.t)} ${esc(a.pn)} ${nf(a.tot)}/${nf(a.safe)}`).join('<br>')}</div>`:''}`}
 
 const FL=[['all','전체'],['crit','부족'],['low','근접'],['nopos','위치 미지정'],['mi','미납 있음']];
-const pass=(i,f)=>f==='all'||(f==='nopos'?!i.locs.length:f==='mi'?i.mi>0:stOf(i)===f);
+/* 표는 선택한 층에 위치가 있는 품목만. 위치 미지정은 층이 없어 따로, 검색하면 모든 층에서 찾음 */
+const pass=(i,f,any)=>f==='nopos'?!i.locs.length:(any||i.locs.some(k=>flOf(k)===ui.fl))&&(f==='all'||(f==='mi'?i.mi>0:stOf(i)===f));
 function renderTable(){
  const q=ui.q.trim().toLowerCase();
  $('#flt').innerHTML=FL.map(([v,n])=>`<button type="button" class="chip${ui.f===v?' on':''}" data-f="${v}">${n} ${S.items.filter(i=>pass(i,v)).length}</button>`).join('')+`<button type="button" class="chip${ui.edit?' on':''}" data-edit="1" aria-pressed="${!!ui.edit}">${ui.edit?'설정 끝내기':'설정'}</button>`;
  $('#tb').closest('table').classList.toggle('ed',!!ui.edit);
  const qe=(i,k)=>`<input class="qe" type="number" min="0" step="1" inputmode="numeric" data-pn="${esc(i.pn)}" data-k="${k}" value="${i[k]}" aria-label="${esc(i.pn)} ${{stock:'보유',safe:'안전재고',mi:'미납'}[k]}">`;
- const rows=S.items.filter(i=>pass(i,ui.f)&&(!q||(i.pn+' '+i.name+' '+i.spec+' '+i.locs.join(' ')+' '+i.etc).toLowerCase().includes(q)));
+ $('#thd').textContent=q?'모든 층 검색 결과':ui.fl+'층 품목별 재고';
+ const rows=S.items.filter(i=>pass(i,ui.f,!!q)&&(!q||(i.pn+' '+i.name+' '+i.spec+' '+i.locs.join(' ')+' '+i.etc).toLowerCase().includes(q)));
  $('#tb').innerHTML=rows.map(i=>{const st=stOf(i);return `<tr data-pn="${esc(i.pn)}" class="${ui.pn===i.pn?'on':''}"><td class="mono">${esc(i.pn)}</td><td>${esc(i.name)}</td>${ui.edit?`<td class="num">${qe(i,'stock')}</td><td class="num">${qe(i,'safe')}</td><td class="num mi">${qe(i,'mi')}</td>`:`<td class="num jua" style="font-size:16px">${nf(i.stock)}</td><td class="num">${i.safe?nf(i.safe):'-'}</td><td class="num hide-s mi">${i.mi?nf(i.mi):'-'}</td>`}<td class="hide-s meta">${esc(i.locs.join(', ')||i.etc||'-')}</td><td><span class="st ${st}">${STL[st]}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="hint">맞는 품목이 없어요.</td></tr>'}
 
 function renderLog(){$('#log').innerHTML=S.log.slice(0,8).map(l=>`<li><span class="t">${fmt(l.t)}</span><span>${esc(l.pn)}<br><span class="meta">${esc(l.dept)} ${esc(l.who)}</span></span><span class="v ${l.type==='out'?'o':'i'}">${l.type==='out'?'−':'+'}${nf(l.q)}</span></li>`).join('')||'<li class="hint">아직 기록이 없어요. 품목을 골라 불출이나 입고를 해 보세요.</li>'}
