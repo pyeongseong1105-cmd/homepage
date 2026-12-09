@@ -14,26 +14,26 @@
 body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#fff0f5,#eef5ff);min-height:100vh;color:#444}
 #app{max-width:480px;margin:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
-.home-h{text-align:center;margin:48px 0 28px}
-.home-h h1{margin:0;font-size:32px;color:#ff6f9a}
-.home-h p{margin:8px 0 0;color:#888}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.char{background:#fff;border-radius:28px;padding:22px 8px 16px;box-shadow:0 8px 24px #0000000f;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
-.char:active{transform:scale(.95)}
-.char{perspective:400px}
-.char svg{width:116px;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));animation:sway 4s ease-in-out infinite}
-.char svg .body{transform-box:fill-box;transform-origin:50% 100%;animation:hop 1.8s ease-in-out infinite}
-.char svg .shadow{transform-box:fill-box;transform-origin:center;animation:shad 1.8s ease-in-out infinite}
-.char svg .ear{transform-box:fill-box;transform-origin:50% 100%;animation:wig 2.6s ease-in-out infinite}
-.char svg .ear.r{animation-delay:-.4s}
-.char.f svg,.char.f svg *{animation-delay:-.9s}
-@keyframes hop{0%,100%{transform:translateY(0) scale(1.05,.95)}35%,60%{transform:translateY(-14px) scale(.97,1.03)}}
-@keyframes shad{35%,60%{transform:scale(.65);opacity:.5}}
-@keyframes sway{0%,100%{transform:rotateY(-14deg)}50%{transform:rotateY(14deg)}}
-@keyframes wig{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-8deg)}90%{transform:rotate(6deg)}}
-@media (prefers-reduced-motion:reduce){.char svg,.char svg *{animation:none!important}}
-.char b{font-size:18px}.char.m b{color:#4a8ff0}.char.f b{color:#ff6f9a}
-.char small{color:#999}
+.home-h{text-align:center;margin:24px 0 16px}
+.home-h h1{margin:0;font-size:30px;color:#ff6f9a}
+.home-h p{margin:6px 0 0;color:#888;font-size:14px}
+.px{image-rendering:pixelated}
+.roomwrap{background:#fff;border-radius:24px;padding:8px;box-shadow:0 8px 24px #0000000f}
+#room{display:block;width:100%;image-rendering:pixelated;border-radius:16px;touch-action:manipulation;cursor:pointer}
+#room.deco{touch-action:none;outline:3px dashed #ffb3c8;outline-offset:-3px;cursor:grab}
+.roomtools{margin:12px 0 16px}
+.decobtn,.done{display:block;width:100%;padding:12px;border-radius:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#6aa8ff,#ff8fb1)}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.tray button{background:#fff;border-radius:12px;padding:6px 2px;font-size:12px;color:#666;box-shadow:0 2px 8px #0000000d;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tray img{height:28px;max-width:56px;object-fit:contain;image-rendering:pixelated}
+.roomtools .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roomtools .row .del{background:#fff;border-radius:16px;padding:12px;color:#e5484d;font-weight:600;box-shadow:0 2px 8px #0000000d}
+.roomtools button:disabled{opacity:.4}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip{background:#fff;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:0 6px 18px #0000000d;text-align:left}
+.chip img{width:32px;image-rendering:pixelated}
+.chip small{display:block;font-weight:400;color:#999;font-size:12px}
+.chip.m{color:#4a8ff0}.chip.f{color:#ff6f9a}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .menu button{background:linear-gradient(135deg,#f3ecff,#ffeef5);border-radius:20px;padding:14px 8px;font-weight:700;color:#7a5ad8;box-shadow:0 6px 18px #0000000d}
 .menu span{display:block;font-size:28px;margin-bottom:4px}
@@ -70,7 +70,7 @@ dt{color:#9b6bff;font-size:14px}dd{margin:0;font-weight:600}
 .link .go{background:linear-gradient(90deg,#6aa8ff,#ff8fb1);color:#fff;font-weight:700;padding:12px 20px;border-radius:16px;font-size:16px;display:block;margin:0 auto 8px}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
 .bar>button{font-size:34px;width:44px;height:44px;color:var(--c)}
-.mini svg{width:40px;height:46px}
+.mini img{width:30px;image-rendering:pixelated;display:block}
 .bar b{font-size:20px;color:var(--c)}
 .cal,.day{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px #0000000f;margin-bottom:16px}
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -104,40 +104,64 @@ form button{background:var(--c);color:#fff;border-radius:12px;padding:12px;font-
 <body>
 <div id="app"></div>
 <script>
-// 그라데이션 음영 + 하이라이트로 입체감, 점프·그림자 애니메이션은 CSS
-const SHADOW=`<radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
-const EYES=(y)=>`<circle cx="45" cy="${y}" r="5.2" fill="#2a1a14"/><circle cx="46.8" cy="${y-1.8}" r="1.9" fill="#fff"/><circle cx="75" cy="${y}" r="5.2" fill="#2a1a14"/><circle cx="76.8" cy="${y-1.8}" r="1.9" fill="#fff"/>`;
-const BEAR=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${SHADOW}
-<radialGradient id="bf" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#e9b688"/><stop offset=".55" stop-color="#bf7f4f"/><stop offset="1" stop-color="#7a4627"/></radialGradient>
-<radialGradient id="bm" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6ea"/><stop offset="1" stop-color="#e3bf98"/></radialGradient>
-<radialGradient id="bb" cx="38%" cy="25%" r="80%"><stop offset="0" stop-color="#a9d0ff"/><stop offset="1" stop-color="#3a78db"/></radialGradient></defs>
-<ellipse class="shadow" cx="60" cy="134" rx="34" ry="5" fill="url(#sh)"/>
-<g class="body"><ellipse cx="60" cy="112" rx="30" ry="23" fill="url(#bb)"/><ellipse cx="60" cy="112" rx="10" ry="12" fill="#fff" opacity=".18"/>
-<circle cx="28" cy="32" r="14" fill="url(#bf)"/><circle cx="28" cy="33" r="7" fill="#f2b6a0"/><circle cx="92" cy="32" r="14" fill="url(#bf)"/><circle cx="92" cy="33" r="7" fill="#f2b6a0"/>
-<circle cx="60" cy="62" r="38" fill="url(#bf)"/><ellipse cx="60" cy="77" rx="17" ry="13" fill="url(#bm)"/>
-<ellipse cx="60" cy="71" rx="6.5" ry="4.8" fill="#3a2418"/><ellipse cx="58" cy="69.4" rx="2.2" ry="1.2" fill="#fff" opacity=".75"/>
-<path d="M54 80Q60 85 66 80" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/>${EYES(60)}
-<ellipse cx="35" cy="74" rx="6" ry="4" fill="#ff7f7f" opacity=".4"/><ellipse cx="85" cy="74" rx="6" ry="4" fill="#ff7f7f" opacity=".4"/>
-<ellipse cx="46" cy="38" rx="13" ry="6" fill="#fff" opacity=".28" transform="rotate(-20 46 38)"/></g></svg>`;
-const BUNNY=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${SHADOW}
-<radialGradient id="rf" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f6eff3"/><stop offset="1" stop-color="#d8c4d0"/></radialGradient>
-<linearGradient id="re" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3e1"/><stop offset="1" stop-color="#ff98b6"/></linearGradient>
-<radialGradient id="rd" cx="38%" cy="25%" r="80%"><stop offset="0" stop-color="#ffd0df"/><stop offset="1" stop-color="#ff5f8f"/></radialGradient></defs>
-<ellipse class="shadow" cx="60" cy="134" rx="34" ry="5" fill="url(#sh)"/>
-<g class="body"><ellipse cx="60" cy="112" rx="30" ry="23" fill="url(#rd)"/><ellipse cx="60" cy="112" rx="10" ry="12" fill="#fff" opacity=".2"/>
-<g class="ear"><ellipse cx="44" cy="22" rx="10" ry="25" fill="url(#rf)" transform="rotate(-12 44 47)"/><ellipse cx="44" cy="24" rx="5" ry="17" fill="url(#re)" transform="rotate(-12 44 47)"/></g>
-<g class="ear r"><ellipse cx="76" cy="22" rx="10" ry="25" fill="url(#rf)" transform="rotate(12 76 47)"/><ellipse cx="76" cy="24" rx="5" ry="17" fill="url(#re)" transform="rotate(12 76 47)"/></g>
-<circle cx="60" cy="66" r="36" fill="url(#rf)"/>
-<path d="M80 36l12-8v16zM80 36l-12-8v16z" fill="#ff6f9a"/><circle cx="80" cy="36" r="4.2" fill="#ff4f86"/>
-${EYES(64)}<path d="M56.5 73h7l-3.5 4z" fill="#ff7fa6"/>
-<path d="M60 77q-3 5-7 2M60 77q3 5 7 2" stroke="#8a5a6a" stroke-width="2" fill="none" stroke-linecap="round"/>
-<ellipse cx="37" cy="77" rx="6" ry="4" fill="#ff7fa6" opacity=".45"/><ellipse cx="83" cy="77" rx="6" ry="4" fill="#ff7fa6" opacity=".45"/>
-<ellipse cx="47" cy="44" rx="12" ry="6" fill="#fff" opacity=".7" transform="rotate(-20 47 44)"/></g></svg>`;
 // 대한민국 공휴일 (우주항공청 월력요항 기준, 대체공휴일 포함)
 // shortcut: 2026~2027년만 들어 있음, 2028년 월력요항 발표(매년 6월) 후 추가
 const HOL={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
 '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
-const P={m:{name:'남자친구',color:'#4a8ff0',svg:BEAR},f:{name:'여자친구',color:'#ff6f9a',svg:BUNNY}};
+// ── 픽셀 미니룸: 128×100 캔버스를 CSS로 키워서 도트 그대로 보이게 함
+const RW=128,RH=100,WALL=44;
+const PAL={k:'#3b2a2a',b:'#b9774a',l:'#e3a877',m:'#f6dcc0',n:'#2a1a14',p:'#f29a9a',s:'#4a8ff0',S:'#2f6cc8',w:'#ffffff',W:'#e2d3dc',r:'#ffaec6',d:'#ff6f9a',D:'#d94b78'};
+const CH={
+  m:['..kkk......kkk..','.kbbbk....kbbbk.','.kbpbkkkkkkbpbk.','..kbbbbbbbbbbk..','.kbllbbbbbbbbbk.','.kblbbbbbbbbbbk.','.kbbnbbbbbbnbbk.','.kbbnbbbbbbnbbk.','.kpbbbmmmmbbbpk.','.kbbbmmnnmmbbbk.','..kbbbmmmmbbbk..','...kkbbbbbbkk...','..kssssssssssk..','.kbsssSSsssssbk.','.kbssssssssssbk.','..kssssssssssk..','..kbbbk..kbbbk..','..kkkk....kkkk..'],
+  f:['....kk....kk....','...kwwk..kwwk...','...kwrk..kwrk...','...kwrk..kwrk...','...kwrk..kwrk...','..kkwwkkkkwwkk..','.kwwwwwwwwwwwwk.','.kwwwwwwwwwwwwk.','.kwwnwwwwwwnwwk.','.kwwnwwwwwwnwwk.','.krwwwwwrwwwwrk.','.kwwwwwkkwwwwwk.','..kWwwwwwwwwWk..','...kkwwwwwwkk...','..kddddddddddk..','.kwddDddddDddwk.','.kwddddddddddwk.','.kddddddddddddk.','..kkwwk..kwwkk..','...kkk....kkk...']
+};
+const HEART=['.kk.kk.','kddkddk','kdddddk','.kdddk.','..kdk..','...k...'];
+function drawPix(c,rows,x,y){rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const col=PAL[row[i]];if(col){c.fillStyle=col;c.fillRect(x+i,y+j,1,1)}}})}
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function B(c,x,y,w,h,col){R(c,x,y,w,h,'#4a3434');R(c,x+1,y+1,w-2,h-2,col)} // 테두리 있는 상자
+const SPR={
+  bed:{n:'침대',w:28,h:18,d:c=>{B(c,0,0,6,18,'#a8703f');R(c,1,1,4,2,'#c98b55');B(c,4,8,24,10,'#a8703f');B(c,10,6,18,9,'#ff8fb1');R(c,11,7,16,1,'#ffb3c8');R(c,15,8,1,6,'#ff6f9a');R(c,21,8,1,6,'#ff6f9a');B(c,5,5,7,5,'#fff');R(c,6,6,5,1,'#f1e8ee')}},
+  sofa:{n:'소파',w:26,h:15,d:c=>{B(c,2,0,22,9,'#7ec8ff');R(c,3,1,20,1,'#b5e0ff');B(c,0,4,5,10,'#5aa9e6');B(c,21,4,5,10,'#5aa9e6');B(c,4,8,18,6,'#9dd6ff');R(c,13,9,1,4,'#5aa9e6');R(c,1,14,2,1,'#4a3434');R(c,23,14,2,1,'#4a3434');drawPix(c,HEART,6,2)}},
+  table:{n:'테이블',w:18,h:12,d:c=>{B(c,2,4,3,8,'#a8703f');B(c,13,4,3,8,'#a8703f');B(c,0,2,18,4,'#c98b55');R(c,1,3,16,1,'#e0a874');B(c,7,0,4,3,'#fff')}},
+  plant:{n:'화분',w:12,h:18,d:c=>{B(c,3,0,6,6,'#5cb85c');B(c,0,3,6,6,'#4caf50');B(c,6,3,6,6,'#43a047');R(c,4,5,4,4,'#66bb6a');B(c,2,10,8,8,'#d9814a');R(c,3,11,6,1,'#f0a070')}},
+  lamp:{n:'스탠드',w:10,h:22,d:c=>{B(c,0,0,10,7,'#ffe066');R(c,1,1,8,1,'#fff3b0');R(c,4,7,2,12,'#4a3434');B(c,1,19,8,3,'#8d6e63')}},
+  rug:{n:'러그',w:34,h:10,floor:1,d:c=>{for(let j=0;j<10;j++){const t=(j-4.5)/5,hw=Math.round(17*Math.sqrt(Math.max(0,1-t*t)));R(c,17-hw,j,hw*2,1,'#ff9fbb');if(hw>3)R(c,19-hw,j,hw*2-4,1,j%3?'#ffd3e1':'#ffc2d4')}drawPix(c,HEART,14,2)}},
+  shelf:{n:'책장',w:16,h:24,d:c=>{B(c,0,0,16,24,'#a8703f');R(c,1,1,14,22,'#6d4126');R(c,1,8,14,1,'#a8703f');R(c,1,16,14,1,'#a8703f');[['#e57373',2,3],['#64b5f6',4,2],['#ffd54f',6,3],['#81c784',9,2],['#ba68c8',11,3]].forEach(([col,x,w],i)=>{R(c,x,2+i%2,w-1,6-i%2,col);R(c,x+1,10+i%2,w-1,6-i%2,col)});B(c,3,18,4,5,'#d9814a');R(c,4,17,2,2,'#4caf50');R(c,10,19,4,4,'#fff4dc')}},
+  tv:{n:'TV',w:20,h:17,d:c=>{B(c,0,0,20,13,'#3a3a3a');R(c,2,2,16,9,'#8fd3ff');R(c,2,8,16,3,'#6fbf73');drawPix(c,HEART,7,3);R(c,8,13,4,2,'#555');B(c,4,15,12,2,'#555')}},
+  frame:{n:'액자',w:14,h:12,d:c=>{B(c,0,0,14,12,'#c98b55');R(c,2,2,10,8,'#fff4dc');drawPix(c,HEART,4,3)}},
+  cake:{n:'케이크',w:10,h:11,d:c=>{R(c,4,0,2,1,'#ffb000');R(c,4,1,2,3,'#ff8fb1');B(c,0,4,10,6,'#fff4dc');R(c,1,5,8,1,'#ff8fb1');R(c,0,10,10,1,'#cfc4c8')}},
+  heart:{n:'하트쿠션',w:7,h:6,d:c=>drawPix(c,HEART,0,0)}
+};
+function toImg(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'));return cv.toDataURL()}
+const ICON=Object.fromEntries(Object.entries(SPR).map(([t,s])=>[t,toImg(s.w,s.h,s.d)]));
+const CHIMG=Object.fromEntries(['m','f'].map(k=>[k,toImg(16,CH[k].length,c=>drawPix(c,CH[k],0,0))]));
+// 방 배경: 하트 벽지 + 창문 + 소실점으로 모이는 마루 (한 번만 그림)
+const BG=document.createElement('canvas');BG.width=RW;BG.height=RH;
+(c=>{
+  R(c,0,0,RW,WALL,'#ffe6ee');
+  for(let y=3,r=0;y<WALL-8;y+=10,r++)for(let x=3+(r%2)*8;x<RW;x+=16){R(c,x,y,1,1,'#ffc2d4');R(c,x+2,y,1,1,'#ffc2d4');R(c,x,y+1,3,1,'#ffc2d4');R(c,x+1,y+2,1,1,'#ffc2d4')}
+  R(c,40,3,48,3,'#ff6f9a');B(c,44,6,40,26,'#fff');R(c,46,8,36,22,'#9fdcff');R(c,46,22,36,8,'#c9ecff');R(c,63,8,2,22,'#fff');R(c,46,18,36,1,'#fff');
+  R(c,50,12,8,2,'#fff');R(c,52,11,4,1,'#fff');R(c,70,13,7,2,'#fff');R(c,72,12,3,1,'#fff');
+  R(c,40,6,5,28,'#ff8fb1');R(c,83,6,5,28,'#ff8fb1');R(c,41,6,1,28,'#ffb3c8');R(c,84,6,1,28,'#ffb3c8');
+  R(c,0,WALL-3,RW,3,'#c98b55');R(c,0,WALL-3,RW,1,'#e0a874');
+  const id=c.getImageData(0,WALL,RW,RH-WALL),A=[227,174,125],Bc=[214,157,105],S=[160,104,62];
+  for(let y=0;y<RH-WALL;y++)for(let x=0;x<RW;x++){
+    const v=(x-RW/2)/(y+40)*6,fl=Math.floor(v),col=v-fl<.08?S:fl&1?A:Bc,k=.84+.16*y/(RH-WALL),o=(y*RW+x)*4;
+    id.data[o]=col[0]*k;id.data[o+1]=col[1]*k;id.data[o+2]=col[2]*k;id.data[o+3]=255;
+  }
+  c.putImageData(id,0,WALL);
+})(BG.getContext('2d'));
+const ROOMKEY='couple.room';
+const ROOM0={items:[{id:'i1',t:'rug',x:65,y:95},{id:'i2',t:'bed',x:20,y:64},{id:'i3',t:'plant',x:116,y:60},{id:'i4',t:'frame',x:104,y:26},{id:'i5',t:'heart',x:64,y:84}],m:{x:54,y:88},f:{x:76,y:88}};
+// 서버에서 온 배치는 믿지 않음: 아는 가구만, 좌표는 방 안으로
+function cleanRoom(r){
+  if(!r||typeof r!=='object')return null;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
+  const pos=(o,d)=>({x:cl(o?.x??d.x,0,RW),y:cl(o?.y??d.y,0,RH)});
+  return{items:(Array.isArray(r.items)?r.items:[]).filter(i=>SPR.hasOwnProperty(i?.t)).slice(0,60).map((i,n)=>({id:String(i.id??'i'+n).slice(0,20),t:i.t,x:cl(i.x,0,RW),y:cl(i.y,0,RH)})),m:pos(r.m,ROOM0.m),f:pos(r.f,ROOM0.f)};
+}
+console.assert(cleanRoom({items:[{t:'bed',x:999,y:-5},{t:'__proto__'},{t:'nope'}]}).items.length===1&&cleanRoom({items:[{t:'bed',x:999,y:-5}]}).items[0].x===RW,'cleanRoom');
+const P={m:{name:'남자친구',color:'#4a8ff0',svg:`<img class="px" src="${CHIMG.m}" alt="">`},f:{name:'여자친구',color:'#ff6f9a',svg:`<img class="px" src="${CHIMG.f}" alt="">`}};
 const KEY='couple.events.v1',CODEKEY='couple.code';
 // 공개용 키: 표에는 직접 접근 못 하고, 커플 코드를 받는 함수만 부를 수 있음
 const SB='https://yidwivluaqeczfugfwyl.supabase.co/rest/v1/rpc/',PK='sb_publishable_FsXIYfsia7n51gr3pnFGrQ_Gx3lQJWb';
@@ -146,6 +170,48 @@ let events=load(),who=null,view=new Date(),sel=today(),code=localStorage.getItem
 const PROFKEY='couple.profile';
 let prof=(()=>{try{return JSON.parse(localStorage.getItem(PROFKEY))||{}}catch{return{}}})();
 prof.m=prof.m||{};prof.f=prof.f||{};
+let room=cleanRoom((()=>{try{return JSON.parse(localStorage.getItem(ROOMKEY))}catch{}})())||structuredClone(ROOM0);
+let roomDirty=localStorage.getItem(ROOMKEY+'.p')==='1',deco=false,selId=null,drag=null,frame=0;
+function saveRoom(){roomDirty=true;try{localStorage.setItem(ROOMKEY,JSON.stringify(room));localStorage.setItem(ROOMKEY+'.p','1')}catch{}}
+// 바닥 물건(러그)이 먼저, 나머지는 발 위치(y)가 위쪽인 것부터 → 앞에 있는 게 위에 그려짐
+function ents(){
+  const es=room.items.map(i=>({...SPR[i.t],...i,o:i}));
+  for(const k of['m','f'])es.push({id:k,char:1,w:16,h:CH[k].length,x:room[k].x,y:room[k].y,o:room[k]});
+  return es.sort((a,b)=>(b.floor?1:0)-(a.floor?1:0)||a.y-b.y);
+}
+function drawRoom(){
+  const cv=document.getElementById('room');if(!cv)return;
+  const c=cv.getContext('2d');c.drawImage(BG,0,0);
+  for(const e of ents()){
+    const x0=Math.round(e.x-e.w/2),y0=Math.round(e.y-e.h);
+    if(e.char){R(c,x0+3,e.y-1,10,2,'rgba(60,30,30,.18)');drawPix(c,CH[e.id],x0,y0-(!deco&&(frame+(e.id==='f'))%2?1:0))}
+    else{c.save();c.translate(x0,y0);e.d(c);c.restore()}
+    if(deco&&e.id===selId){c.strokeStyle='#ff4f86';c.setLineDash([2,1]);c.lineWidth=1;c.strokeRect(x0-.5,y0-.5,e.w+1,e.h+1);c.setLineDash([])}
+  }
+}
+function bindRoom(){
+  const cv=document.getElementById('room');if(!cv)return;
+  const pt=ev=>{const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*RW/r.width,y:(ev.clientY-r.top)*RH/r.height}};
+  const hit=p=>{const es=ents();for(let i=es.length-1;i>=0;i--){const e=es[i];if(p.x>=e.x-e.w/2&&p.x<=e.x+e.w/2&&p.y>=e.y-e.h&&p.y<=e.y)return e}return null};
+  cv.onpointerdown=ev=>{
+    const p=pt(ev),e=hit(p);
+    if(!deco){if(e?.char)openWho(e.id);return}
+    selId=e?.id||null;
+    const del=app.querySelector('.del');if(del)del.disabled=!room.items.some(i=>i.id===selId);
+    if(e){drag={e,dx:p.x-e.x,dy:p.y-e.y};cv.setPointerCapture(ev.pointerId)}
+    drawRoom();
+  };
+  cv.onpointermove=ev=>{
+    if(!drag)return;
+    const p=pt(ev),{e}=drag,cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));
+    e.o.x=e.x=cl(p.x-drag.dx,e.w/2,RW-e.w/2);e.o.y=e.y=cl(p.y-drag.dy,e.h,RH);
+    drawRoom();
+  };
+  cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;saveRoom()}};
+  drawRoom();
+}
+function openWho(k){who=k;sel=today();view=new Date();history.pushState(1,'');render();sync()}
+setInterval(()=>{frame++;if(!deco&&!who&&!page)drawRoom()},600); // 캐릭터 통통
 
 async function rpc(fn,body){
   const r=await fetch(SB+fn,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -165,7 +231,11 @@ async function sync(){
     const remote=await rpc('couple_list',{p_code:code});
     events=remote.map(r=>({id:r.id,who:r.who,date:r.date,end:r.end_date,time:r.time,endTime:r.end_time,text:r.text})).concat(events.filter(e=>e.p));
     save();
-    if(document.activeElement?.tagName!=='INPUT')render(); // 입력 중이면 지우지 않음
+    if(!deco){ // 꾸미는 중엔 방을 건드리지 않음
+      if(roomDirty){await rpc('room_set',{p_code:code,p_room:room});roomDirty=false;localStorage.setItem(ROOMKEY+'.p','0')}
+      else{const r=cleanRoom(await rpc('room_get',{p_code:code}));if(r){room=r;try{localStorage.setItem(ROOMKEY,JSON.stringify(room))}catch{}}else await rpc('room_set',{p_code:code,p_room:room})}
+    }
+    if(!deco&&document.activeElement?.tagName!=='INPUT')render(); // 입력·꾸미기 중이면 다시 그리지 않음
   }catch(err){console.warn('sync',err)}
   finally{syncing=false;if(again){again=false;sync()}}
 }
@@ -291,10 +361,16 @@ function render(){
   if(page==='saju')return renderSaju();
   if(!who){
     const t=today();
-    app.innerHTML=`<header class="home-h"><h1>우리 일정 💕</h1><p>누구의 일정을 볼까요?</p></header>
-<div class="pick">${['m','f'].map(k=>`<button class="char ${k}" data-act="pick" data-who="${k}">${P[k].svg}<b>${P[k].name}</b><small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></button>`).join('')}</div>
+    const isItem=room.items.some(i=>i.id===selId);
+    app.innerHTML=`<header class="home-h"><h1>우리 방 💕</h1><p>${deco?'끌어서 옮기고, 눌러서 골라요':'캐릭터를 누르면 일정이 열려요'}</p></header>
+<div class="roomwrap"><canvas id="room" width="${RW}" height="${RH}" class="${deco?'deco':''}" role="img" aria-label="곰과 토끼가 있는 우리 방"></canvas></div>
+<div class="roomtools">${deco?`<div class="tray">${Object.entries(SPR).map(([t,s])=>`<button data-act="additem" data-t="${t}"><img src="${ICON[t]}" alt="">${s.n}</button>`).join('')}</div>
+<div class="row"><button class="del" data-act="delitem"${isItem?'':' disabled'}>🗑️ 치우기</button><button class="done" data-act="deco">✔ 다 꾸몄어요</button></div>`
+:`<button class="decobtn" data-act="deco">🛋️ 우리 방 꾸미기</button>`}</div>
+<div class="pick">${['m','f'].map(k=>`<button class="chip ${k}" data-act="pick" data-who="${k}"><img src="${CHIMG[k]}" alt=""><span>${P[k].name}<small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></span></button>`).join('')}</div>
 <div class="menu"><button data-act="page" data-p="luck"><span>🔮</span>오늘의 커플 운세</button><button data-act="page" data-p="saju"><span>☯️</span>커플 사주 궁합</button></div>
-<div class="link">${code?`💞 연결됨 · 코드 <code>${esc(code)}</code><div><button data-act="share">코드 공유</button><button data-act="unlink">연결 해제</button></div>`:`<button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 서로의 일정이 보여요</small>`}</div>`;
+<div class="link">${code?`💞 연결됨 · 코드 <code>${esc(code)}</code><div><button data-act="share">코드 공유</button><button data-act="unlink">연결 해제</button></div>`:`<button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 일정과 방이 함께 보여요</small>`}</div>`;
+    bindRoom();
     return;
   }
   const p=P[who],y=view.getFullYear(),m=view.getMonth(),t=today();
@@ -323,6 +399,7 @@ app.addEventListener('click',async e=>{
     if(!c)c=newCode();
     else if(c.length<16){alert('코드가 올바르지 않아요. 16자리를 확인해 주세요.');return}
     code=c;localStorage.setItem(CODEKEY,c);
+    roomDirty=false; // 상대 방이 이미 있으면 그걸 받아오고, 없을 때만 내 방을 올림
     events.forEach(x=>x.p=1); // 이 폰에 있던 일정도 함께 올림
     save();render();sync();return;
   }
@@ -333,6 +410,9 @@ app.addEventListener('click',async e=>{
     return;
   }
   if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
+  else if(a==='deco'){deco=!deco;selId=null;if(!deco)sync()}
+  else if(a==='additem'){const id='i'+Date.now().toString(36);room.items.push({id,t:b.dataset.t,x:64,y:82});selId=id;saveRoom()}
+  else if(a==='delitem'){room.items=room.items.filter(i=>i.id!==selId);selId=null;saveRoom()}
   else if(a==='page'){page=b.dataset.p;history.pushState(1,'');scrollTo(0,0)}
   else if(a==='pick'){who=b.dataset.who;sel=today();view=new Date();history.pushState(1,'');sync()}
   else if(a==='home'){history.back();return}
