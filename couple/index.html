@@ -65,8 +65,9 @@ dt{color:#9b6bff;font-size:14px}dd{margin:0;font-weight:600}
 .gh{text-align:left;padding:0;list-style:none;margin:12px 0 0}
 .gh li{background:#faf7ff;border-radius:12px;padding:10px 12px;margin-bottom:8px;line-height:1.5}
 .link{margin-top:16px;background:#fff;border-radius:20px;padding:16px;text-align:center;color:#888;font-size:14px;box-shadow:0 8px 24px #0000000f}
-.link code{display:block;margin:8px 0;font-size:18px;letter-spacing:1px;color:#555;word-break:break-all}
-.link div button{margin:0 6px;padding:8px 12px;border-radius:12px;background:#f5f5f8}
+.linked{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:#bbb}
+.linked button{color:#aaa;padding:8px 4px}
+.linked button[data-act=unlink]{text-decoration:underline}
 .link .go{background:linear-gradient(90deg,#6aa8ff,#ff8fb1);color:#fff;font-weight:700;padding:12px 20px;border-radius:16px;font-size:16px;display:block;margin:0 auto 8px}
 .bar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
 .bar>button{font-size:34px;width:44px;height:44px;color:var(--c)}
@@ -209,6 +210,11 @@ function bindRoom(){
   };
   cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;saveRoom()}};
   drawRoom();
+}
+function shareCode(){
+  const t=`우리 일정 앱: ${location.origin+location.pathname}\n커플 코드: ${code}`;
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else navigator.clipboard.writeText(t).then(()=>alert('앱 주소와 커플 코드를 복사했어요. 상대에게 보내 주세요.'),()=>prompt('이 내용을 복사해서 상대에게 보내 주세요',t));
 }
 function openWho(k){who=k;sel=today();view=new Date();history.pushState(1,'');render();sync()}
 setInterval(()=>{frame++;if(!deco&&!who&&!page)drawRoom()},600); // 캐릭터 통통
@@ -369,7 +375,7 @@ function render(){
 :`<button class="decobtn" data-act="deco">🛋️ 우리 방 꾸미기</button>`}</div>
 <div class="pick">${['m','f'].map(k=>`<button class="chip ${k}" data-act="pick" data-who="${k}"><img src="${CHIMG[k]}" alt=""><span>${P[k].name}<small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></span></button>`).join('')}</div>
 <div class="menu"><button data-act="page" data-p="luck"><span>🔮</span>오늘의 커플 운세</button><button data-act="page" data-p="saju"><span>☯️</span>커플 사주 궁합</button></div>
-<div class="link">${code?`💞 연결됨 · 코드 <code>${esc(code)}</code><div><button data-act="share">코드 공유</button><button data-act="unlink">연결 해제</button></div>`:`<button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 일정과 방이 함께 보여요</small>`}</div>`;
+${code?`<div class="linked"><button data-act="share" aria-label="커플 코드 다시 공유">💞 연결됨</button>·<button data-act="unlink">연결 해제</button></div>`:`<div class="link"><button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 일정과 방이 함께 보여요</small></div>`}`;
     bindRoom();
     return;
   }
@@ -396,19 +402,17 @@ app.addEventListener('click',async e=>{
     let c=prompt('상대에게 받은 커플 코드를 입력하세요.\n처음 연결한다면 비워두고 확인을 누르면 새 코드를 만들어요.');
     if(c===null)return;
     c=c.toLowerCase().replace(/[^a-z0-9]/g,'');
-    if(!c)c=newCode();
+    const fresh=!c;
+    if(fresh)c=newCode();
     else if(c.length<16){alert('코드가 올바르지 않아요. 16자리를 확인해 주세요.');return}
     code=c;localStorage.setItem(CODEKEY,c);
     roomDirty=false; // 상대 방이 이미 있으면 그걸 받아오고, 없을 때만 내 방을 올림
     events.forEach(x=>x.p=1); // 이 폰에 있던 일정도 함께 올림
-    save();render();sync();return;
-  }
-  if(a==='share'){
-    const t=`우리 일정 앱: ${location.origin+location.pathname}\n커플 코드: ${code}`;
-    if(navigator.share)navigator.share({text:t}).catch(()=>{});
-    else navigator.clipboard.writeText(t).then(()=>alert('코드를 복사했어요'),()=>prompt('이 내용을 복사하세요',t));
+    save();render();sync();
+    if(fresh)shareCode(); // 코드 칸이 숨겨지니 새 코드는 바로 상대에게 보내게 함
     return;
   }
+  if(a==='share'){shareCode();return}
   if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
   else if(a==='deco'){deco=!deco;selId=null;if(!deco)sync()}
   else if(a==='additem'){const id='i'+Date.now().toString(36);room.items.push({id,t:b.dataset.t,x:64,y:82});selId=id;saveRoom()}
