@@ -34,7 +34,37 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 @media (prefers-reduced-motion:reduce){.char svg,.char svg *{animation:none!important}}
 .char b{font-size:18px}.char.m b{color:#4a8ff0}.char.f b{color:#ff6f9a}
 .char small{color:#999}
-.link{margin-top:24px;background:#fff;border-radius:20px;padding:16px;text-align:center;color:#888;font-size:14px;box-shadow:0 8px 24px #0000000f}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.menu button{background:linear-gradient(135deg,#f3ecff,#ffeef5);border-radius:20px;padding:14px 8px;font-weight:700;color:#7a5ad8;box-shadow:0 6px 18px #0000000d}
+.menu span{display:block;font-size:28px;margin-bottom:4px}
+.card{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px #0000000f;margin-bottom:16px}
+.card h3{margin:0 0 12px}
+fieldset{border:1.5px solid #f0eaff;border-radius:16px;padding:10px 12px 12px;display:grid;gap:8px;margin:0}
+legend{font-weight:700;color:#7a5ad8;padding:0 6px}
+.hint{color:#aaa;font-size:12px}
+.fortune{text-align:center}
+.fortune .date,.fortune .lbl{color:#999;margin:4px 0;font-size:14px}
+.score{font-size:56px;font-weight:800;color:#ff6f9a;line-height:1.1}
+.score small{font-size:22px}
+.meter{height:10px;background:#ffe3ec;border-radius:9px;overflow:hidden;margin:6px 20px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff9ab8,#ff5f8f)}
+.msg{font-size:17px;font-weight:600;color:#555;margin:16px 4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;text-align:left;background:#faf7ff;border-radius:16px;padding:14px;margin:0}
+dt{color:#9b6bff;font-size:14px}dd{margin:0;font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid #0002}
+.note{color:#bbb;font-size:12px;margin:12px 0 0}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.pil small{display:block;color:#999;margin-bottom:4px}
+.pil i{display:block;font-style:normal;color:#fff;font-size:24px;border-radius:12px;padding:6px 0;margin-bottom:6px;font-family:serif}
+.pil i em{display:block;font-style:normal;font-size:11px;font-family:inherit;opacity:.9}
+.pil i.na{background:#eee;color:#bbb}
+.dm{color:#666;line-height:1.6;margin:10px 0}
+.els{display:flex;justify-content:space-around;align-items:flex-end;height:90px;font-size:12px;color:#777}
+.els span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.els b{width:22px;border-radius:6px 6px 2px 2px}
+.gh{text-align:left;padding:0;list-style:none;margin:12px 0 0}
+.gh li{background:#faf7ff;border-radius:12px;padding:10px 12px;margin-bottom:8px;line-height:1.5}
+.link{margin-top:16px;background:#fff;border-radius:20px;padding:16px;text-align:center;color:#888;font-size:14px;box-shadow:0 8px 24px #0000000f}
 .link code{display:block;margin:8px 0;font-size:18px;letter-spacing:1px;color:#555;word-break:break-all}
 .link div button{margin:0 6px;padding:8px 12px;border-radius:12px;background:#f5f5f8}
 .link .go{background:linear-gradient(90deg,#6aa8ff,#ff8fb1);color:#fff;font-weight:700;padding:12px 20px;border-radius:16px;font-size:16px;display:block;margin:0 auto 8px}
@@ -112,7 +142,10 @@ const KEY='couple.events.v1',CODEKEY='couple.code';
 // 공개용 키: 표에는 직접 접근 못 하고, 커플 코드를 받는 함수만 부를 수 있음
 const SB='https://yidwivluaqeczfugfwyl.supabase.co/rest/v1/rpc/',PK='sb_publishable_FsXIYfsia7n51gr3pnFGrQ_Gx3lQJWb';
 const app=document.getElementById('app');
-let events=load(),who=null,view=new Date(),sel=today(),code=localStorage.getItem(CODEKEY),syncing=false,again=false;
+let events=load(),who=null,view=new Date(),sel=today(),code=localStorage.getItem(CODEKEY),syncing=false,again=false,page=null;
+const PROFKEY='couple.profile';
+let prof=(()=>{try{return JSON.parse(localStorage.getItem(PROFKEY))||{}}catch{return{}}})();
+prof.m=prof.m||{};prof.f=prof.f||{};
 
 async function rpc(fn,body){
   const r=await fetch(SB+fn,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -155,13 +188,112 @@ function when(e){
   if(end!==e.date)return `${md(e.date)} ${s}\n~ ${md(end)} ${t}`.trim();
   return t?`${s} ~ ${t}`:(s||'하루 종일');
 }
+// ── 사주: 년주는 입춘, 월주는 절기(태양 황경), 일주는 율리우스일, 시주는 일간 기준
+const GAN='甲乙丙丁戊己庚辛壬癸',GAN_K='갑을병정무기경신임계',JI='子丑寅卯辰巳午未申酉戌亥',JI_K='자축인묘진사오미신유술해';
+const GAN_E=[0,0,1,1,2,2,3,3,4,4],JI_E=[4,2,0,0,2,1,1,2,3,3,2,4];
+const EL=['목','화','토','금','수'],EL_H='木火土金水',EL_C=['#43a047','#e53935','#c49a3a','#8d8d8d','#1e88e5'];
+const TTI=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const DAYMASTER=['큰 나무처럼 곧고 앞장서는','꽃과 덩굴처럼 부드럽고 적응력 좋은','태양처럼 밝고 열정적인','촛불처럼 따뜻하고 섬세한','큰 산처럼 듬직하고 믿음직한','논밭처럼 포용력 있고 현실적인','바위처럼 결단력 있고 의리 있는','보석처럼 예리하고 깔끔한','바다처럼 넓고 지혜로운','이슬비처럼 차분하고 직관적인'];
+// 태양 겉보기 황경(도), Meeus 저정밀식: 오차 약 0.01° ≈ 15분
+function sunLon(ms){
+  const T=(ms/864e5+2440587.5-2451545)/36525,r=Math.PI/180;
+  const L0=280.46646+36000.76983*T+.0003032*T*T,M=(357.52911+35999.05029*T-.0001537*T*T)*r;
+  const C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M);
+  return((L0+C-.00569-.00478*Math.sin((125.04-1934.136*T)*r))%360+360)%360;
+}
+// date: 양력 'YYYY-MM-DD', time: 한국 시간 'HH:MM' 또는 '' → {year,month,day,hour?: [천간, 지지]}
+function saju(date,time){
+  const[y,mo,d]=date.split('-').map(Number),[h,mi]=time?time.split(':').map(Number):[12,0];
+  const lon=sunLon(Date.UTC(y,mo-1,d,h-9,mi));
+  const yy=y-(mo<=2&&lon>270&&lon<315?1:0); // 입춘(황경 315°) 전이면 전년도
+  const ys=((yy-4)%10+10)%10,yb=((yy-4)%12+12)%12;
+  const mi2=Math.floor(((lon-315+360)%360)/30); // 0 = 인월
+  const dn=((Date.UTC(y,mo-1,d)/864e5+2440588+49)%60+60)%60; // 0 = 갑자일
+  const p={year:[ys,yb],month:[(ys*2+2+mi2)%10,(mi2+2)%12],day:[dn%10,dn%12]};
+  if(time){const hb=Math.floor(((h*60+mi+30)%1440)/120);p.hour=[(dn%10*2+hb)%10,hb]} // 자시 23:30~01:30 (표준시 30분 보정)
+  return p;
+}
+const _s=(p,k)=>p[k]&&GAN[p[k][0]]+JI[p[k][1]];
+console.assert((p=>_s(p,'year')+_s(p,'month')+_s(p,'day')+_s(p,'hour'))(saju('2000-01-01','12:00'))==='己卯丙子戊午戊午','saju 2000');
+console.assert(_s(saju('2024-02-04','17:00'),'year')==='癸卯'&&_s(saju('2024-02-04','18:00'),'year')==='甲辰','saju 입춘');
+function elCount(p){const c=[0,0,0,0,0];for(const v of Object.values(p)){c[GAN_E[v[0]]]++;c[JI_E[v[1]]]++}return c}
+function gunghap(A,B,pa,pb){
+  const out=[],a=GAN_E[pa.day[0]],b=GAN_E[pb.day[0]],ta=pa.year[1],tb=pb.year[1];
+  if(a===b)out.push([10,`🤝 두 분 모두 ${EL[a]}(${EL_H[a]}) 기운이라 서로를 잘 이해해요`]);
+  else if((a+1)%5===b)out.push([15,`🌱 ${A} 님의 ${EL[a]} 기운이 ${B} 님의 ${EL[b]} 기운을 살려줘요 (상생)`]);
+  else if((b+1)%5===a)out.push([15,`🌱 ${B} 님의 ${EL[b]} 기운이 ${A} 님의 ${EL[a]} 기운을 살려줘요 (상생)`]);
+  else if((a+2)%5===b)out.push([-5,`⚖️ ${A} 님의 ${EL[a]} 기운이 ${B} 님의 ${EL[b]} 기운을 누르는 관계라 배려가 필요해요 (상극)`]);
+  else out.push([-5,`⚖️ ${B} 님의 ${EL[b]} 기운이 ${A} 님의 ${EL[a]} 기운을 누르는 관계라 배려가 필요해요 (상극)`]);
+  if(ta===tb)out.push([5,`🐾 같은 ${TTI[ta]}띠라 취향이 비슷해요`]);
+  else if((ta+tb)%12===1)out.push([15,`💞 ${TTI[ta]}띠와 ${TTI[tb]}띠는 찰떡궁합인 육합이에요`]);
+  else if(ta%4===tb%4)out.push([12,`✨ ${TTI[ta]}띠와 ${TTI[tb]}띠는 서로 돕는 삼합이에요`]);
+  else if(Math.abs(ta-tb)===6)out.push([-10,`⚡ ${TTI[ta]}띠와 ${TTI[tb]}띠는 부딪히기 쉬운 충이라 양보가 필요해요`]);
+  else out.push([5,`🙂 ${TTI[ta]}띠와 ${TTI[tb]}띠는 무난한 사이예요`]);
+  const ca=elCount(pa),cb=elCount(pb);
+  for(const[X,Y,cx,cy]of[[A,B,ca,cb],[B,A,cb,ca]])for(let e=0;e<5;e++)if(!cx[e]&&cy[e]>=2)out.push([8,`🧩 ${Y} 님이 ${X} 님에게 부족한 ${EL[e]}(${EL_H[e]}) 기운을 채워줘요`]);
+  return{score:Math.max(40,Math.min(99,60+out.reduce((s,x)=>s+x[0],0))),lines:out.map(x=>x[1])};
+}
+// ── 재미용 운세: 이름 + 날짜로 정해지는 난수라 하루 동안 같은 결과
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,h|1);h^=h+Math.imul(h^h>>>7,h|61);return((h^h>>>14)>>>0)/4294967296}}
+const LUCK={
+  msg:['먼저 연락하는 쪽이 더 사랑받는 날이에요','작은 칭찬 한마디가 큰 설렘이 돼요','함께 웃을 일이 생기는 날! 사진을 많이 남겨요','사소한 말투에 예민해질 수 있어요. 한 번 더 다정하게','미뤄둔 이야기를 꺼내기 좋은 날이에요','서로의 하루를 끝까지 들어주면 운이 올라가요','깜짝 선물운이 있어요. 작은 간식도 좋아요','둘만의 비밀이 하나 생길 것 같은 날','손잡고 걷는 것만으로도 충분히 행복한 날','평소와 다른 데이트 코스가 행운을 불러요','고마웠던 일을 하나씩 말해 보세요','다른 의견도 웃으며 넘길 수 있는 날이에요','저녁 시간대 애정운이 가장 좋아요','옛날 사진을 같이 보면 사랑이 더 깊어져요','내가 먼저 양보하면 두 배로 돌아오는 날'],
+  date:['분위기 좋은 카페','한강 산책','영화관','맛집 탐방','전시회','노래방','보드게임 카페','드라이브','시장 구경','공원 피크닉','방탈출 카페','집에서 요리하기','야경 명소','서점 데이트','볼링장'],
+  food:['떡볶이','파스타','초밥','삼겹살','치킨','마라탕','빙수','커피와 케이크','국밥','햄버거','쌀국수','피자'],
+  color:[['코랄 핑크','#ff7f7f'],['하늘색','#7ec8ff'],['라벤더','#b79cff'],['민트','#6fd6b8'],['레몬 옐로','#ffe066'],['크림 화이트','#fff4dc'],['네이비','#2f3e75'],['버건디','#8c2a3c'],['올리브','#8a9a5b'],['살구색','#ffb38a']],
+  bad:['약속 시간 지각','답장 늦게 하기','휴대폰만 보기','지난 일 다시 꺼내기','충동 쇼핑','피곤할 때 날카로운 말투','계획 없이 늦게 나가기','서운한 걸 참기만 하기']
+};
+function luck(a,b,day){
+  const r=rng(a+'|'+b+'|'+day),pick=x=>x[Math.floor(r()*x.length)];
+  return{love:70+Math.floor(r()*30),msg:pick(LUCK.msg),date:pick(LUCK.date),food:pick(LUCK.food),color:pick(LUCK.color),bad:pick(LUCK.bad),num:1+Math.floor(r()*99)};
+}
+console.assert(JSON.stringify(luck('a','b','2026-12-09'))===JSON.stringify(luck('a','b','2026-12-09'))&&luck('a','b','2026-12-09').love>=70,'luck');
 console.assert(when({date:'2026-12-24',end:'2026-12-26',time:'19:00',endTime:'11:00'})==='12/24 19:00\n~ 12/26 11:00'&&when({date:'2026-12-24',time:'09:00',endTime:'10:00'})==='09:00 ~ 10:00'&&on({date:'2026-12-24',end:'2026-12-26'},'2026-12-25'),'when/on');
 
+function sub(title){app.style.setProperty('--c','#9b6bff');return`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><b>${title}</b></header>`}
+function nameInputs(){return['m','f'].map(k=>`<label>${P[k].name}<input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required></label>`).join('')}
+function renderLuck(){
+  const A=prof.m.name,B=prof.f.name,t=today();
+  let res='';
+  if(A&&B){
+    const L=luck(A,B,t);
+    res=`<section class="card fortune"><p class="date">${+t.slice(5,7)}월 ${+t.slice(8)}일 · ${esc(A)} 💕 ${esc(B)}</p>
+<div class="score">${L.love}<small>%</small></div><div class="meter"><i style="width:${L.love}%"></i></div><p class="lbl">오늘의 애정 지수</p>
+<p class="msg">“${L.msg}”</p>
+<dl><dt>행운의 데이트</dt><dd>${L.date}</dd><dt>행운의 음식</dt><dd>${L.food}</dd><dt>행운의 색</dt><dd><span class="sw" style="background:${L.color[1]}"></span>${L.color[0]}</dd><dt>행운의 숫자</dt><dd>${L.num}</dd><dt>오늘 조심할 것</dt><dd>${L.bad}</dd></dl>
+<p class="note">재미로 보는 운세예요. 내일 다시 오면 바뀌어요!</p></section>`;
+  }
+  app.innerHTML=sub('🔮 오늘의 커플 운세')+`<section class="card"><form data-form="luck">${nameInputs()}<button>운세 보기</button></form></section>`+res;
+}
+function pillars(p){
+  return`<div class="pil">${[['시','hour'],['일','day'],['월','month'],['년','year']].map(([l,k])=>{const v=p[k];
+    return`<div><small>${l}주</small>${v?`<i style="background:${EL_C[GAN_E[v[0]]]}">${GAN[v[0]]}<em>${GAN_K[v[0]]}</em></i><i style="background:${EL_C[JI_E[v[1]]]}">${JI[v[1]]}<em>${JI_K[v[1]]}</em></i>`:'<i class="na">?</i><i class="na">?</i>'}</div>`}).join('')}</div>`;
+}
+function renderSaju(){
+  const fs=['m','f'].map(k=>`<fieldset><legend>${P[k].name}</legend><input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required aria-label="${P[k].name} 이름">
+<label>생일(양력)<input type="date" name="${k}d" value="${esc(prof[k].birth||'')}" min="1900-01-01" max="2100-12-31" required></label>
+<label>태어난 시간<input type="time" name="${k}t" value="${esc(prof[k].time||'')}"></label></fieldset>`).join('');
+  let res='';
+  if(prof.m.birth&&prof.f.birth){
+    const A=esc(prof.m.name),B=esc(prof.f.name),pa=saju(prof.m.birth,prof.m.time),pb=saju(prof.f.birth,prof.f.time),g=gunghap(A,B,pa,pb);
+    const person=(N,p,k)=>{const c=elCount(p),dm=p.day[0];return`<section class="card"><h3 style="color:${P[k].color}">${N} 님의 사주</h3>${pillars(p)}
+<p class="dm">일간 <b style="color:${EL_C[GAN_E[dm]]}">${GAN[dm]}(${GAN_K[dm]}${EL[GAN_E[dm]]})</b> · ${TTI[p.year[1]]}띠<br>${DAYMASTER[dm]} 성향이에요.</p>
+<div class="els">${c.map((n,e)=>`<span><b style="background:${EL_C[e]};height:${8+n*12}px"></b>${EL[e]} ${n}</span>`).join('')}</div></section>`};
+    res=person(A,pa,'m')+person(B,pb,'f')+`<section class="card fortune"><p class="lbl">${A} 💕 ${B} 사주 궁합</p><div class="score">${g.score}<small>점</small></div>
+<p class="lbl">${g.score>=90?'천생연분이에요':g.score>=80?'아주 잘 맞아요':g.score>=70?'잘 맞는 편이에요':'노력하면 더 좋아지는 사이예요'}</p>
+<ul class="gh">${g.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+<p class="note">양력 생일과 한국 시간 기준으로 계산했어요(자시 23:30부터). 전통 명리 계산을 쉽게 풀어 쓴 참고용이에요.</p></section>`;
+  }
+  app.innerHTML=sub('☯️ 커플 사주 궁합')+`<section class="card"><form data-form="saju">${fs}<small class="hint">태어난 시간을 모르면 비워 두세요. 시주만 빼고 계산해요.</small><button>사주 보기</button></form></section>`+res;
+}
+
 function render(){
+  if(page==='luck')return renderLuck();
+  if(page==='saju')return renderSaju();
   if(!who){
     const t=today();
     app.innerHTML=`<header class="home-h"><h1>우리 일정 💕</h1><p>누구의 일정을 볼까요?</p></header>
 <div class="pick">${['m','f'].map(k=>`<button class="char ${k}" data-act="pick" data-who="${k}">${P[k].svg}<b>${P[k].name}</b><small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></button>`).join('')}</div>
+<div class="menu"><button data-act="page" data-p="luck"><span>🔮</span>오늘의 커플 운세</button><button data-act="page" data-p="saju"><span>☯️</span>커플 사주 궁합</button></div>
 <div class="link">${code?`💞 연결됨 · 코드 <code>${esc(code)}</code><div><button data-act="share">코드 공유</button><button data-act="unlink">연결 해제</button></div>`:`<button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 서로의 일정이 보여요</small>`}</div>`;
     return;
   }
@@ -201,6 +333,7 @@ app.addEventListener('click',async e=>{
     return;
   }
   if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
+  else if(a==='page'){page=b.dataset.p;history.pushState(1,'');scrollTo(0,0)}
   else if(a==='pick'){who=b.dataset.who;sel=today();view=new Date();history.pushState(1,'');sync()}
   else if(a==='home'){history.back();return}
   else if(a==='prev'||a==='next')view=new Date(view.getFullYear(),view.getMonth()+(a==='next'?1:-1),1);
@@ -215,6 +348,13 @@ app.addEventListener('click',async e=>{
 });
 app.addEventListener('submit',e=>{
   e.preventDefault();
+  const kind=e.target.dataset.form;
+  if(kind){ // 운세·사주 입력 → 이 폰에만 저장
+    const g=e.target.elements;
+    for(const k of['m','f']){prof[k].name=g[k+'n'].value.trim();if(kind==='saju'){prof[k].birth=g[k+'d'].value;prof[k].time=g[k+'t'].value}}
+    try{localStorage.setItem(PROFKEY,JSON.stringify(prof))}catch{}
+    render();app.querySelector('.card:nth-of-type(2)')?.scrollIntoView({behavior:'smooth'});return;
+  }
   const f=e.target.elements,text=f.text.value.trim();if(!text)return;
   const d1=f.d1.value,d2=f.d2.value||d1,t1=f.t1.value,t2=f.t2.value;
   if(d2<d1||(d2===d1&&t1&&t2&&t2<t1)){alert('종료가 시작보다 빨라요.');return}
@@ -225,7 +365,7 @@ app.addEventListener('submit',e=>{
 // 앱으로 돌아올 때마다 상대가 넣은 일정 불러오기
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 // 휴대폰 뒤로가기 → 첫 화면
-addEventListener('popstate',()=>{who=null;render()});
+addEventListener('popstate',()=>{who=null;page=null;render()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();sync();
 </script>
