@@ -18,6 +18,9 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .home-h h1{margin:0;font-size:30px;color:#ff6f9a}
 .home-h p{margin:6px 0 0;color:#888;font-size:14px}
 .px{image-rendering:pixelated}
+.rename{margin-top:6px;font-size:12px;color:#bbb;padding:6px 10px}
+.row2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+form .row2 button[type=button]{background:#f1f1f4;color:#777}
 .roomwrap{background:#fff;border-radius:24px;padding:8px;box-shadow:0 8px 24px #0000000f}
 #room{display:block;width:100%;image-rendering:pixelated;border-radius:16px;touch-action:manipulation;cursor:pointer}
 #room.deco{touch-action:none;outline:3px dashed #ffb3c8;outline-offset:-3px;cursor:grab}
@@ -159,8 +162,12 @@ function cleanRoom(r){
   if(!r||typeof r!=='object')return null;
   const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
   const pos=(o,d)=>({x:cl(o?.x??d.x,0,RW),y:cl(o?.y??d.y,0,RH)});
-  return{items:(Array.isArray(r.items)?r.items:[]).filter(i=>SPR.hasOwnProperty(i?.t)).slice(0,60).map((i,n)=>({id:String(i.id??'i'+n).slice(0,20),t:i.t,x:cl(i.x,0,RW),y:cl(i.y,0,RH)})),m:pos(r.m,ROOM0.m),f:pos(r.f,ROOM0.f)};
+  return{items:(Array.isArray(r.items)?r.items:[]).filter(i=>SPR.hasOwnProperty(i?.t)).slice(0,60).map((i,n)=>({id:String(i.id??'i'+n).slice(0,20),t:i.t,x:cl(i.x,0,RW),y:cl(i.y,0,RH)})),m:pos(r.m,ROOM0.m),f:pos(r.f,ROOM0.f),
+    title:str(r.title,20),names:{m:str(r.names?.m,10),f:str(r.names?.f,10)}};
 }
+function str(v,n){return typeof v==='string'?v.trim().slice(0,n):''}
+// 방 제목·애칭은 방과 함께 동기화됨. 화면에 넣을 땐 항상 이 함수로 (이스케이프 포함)
+function nick(k){return esc(room.names?.[k]||P[k].name)}
 console.assert(cleanRoom({items:[{t:'bed',x:999,y:-5},{t:'__proto__'},{t:'nope'}]}).items.length===1&&cleanRoom({items:[{t:'bed',x:999,y:-5}]}).items[0].x===RW,'cleanRoom');
 const P={m:{name:'남자친구',color:'#4a8ff0',svg:`<img class="px" src="${CHIMG.m}" alt="">`},f:{name:'여자친구',color:'#ff6f9a',svg:`<img class="px" src="${CHIMG.f}" alt="">`}};
 const KEY='couple.events.v1',CODEKEY='couple.code';
@@ -172,7 +179,7 @@ const PROFKEY='couple.profile';
 let prof=(()=>{try{return JSON.parse(localStorage.getItem(PROFKEY))||{}}catch{return{}}})();
 prof.m=prof.m||{};prof.f=prof.f||{};
 let room=cleanRoom((()=>{try{return JSON.parse(localStorage.getItem(ROOMKEY))}catch{}})())||structuredClone(ROOM0);
-let roomDirty=localStorage.getItem(ROOMKEY+'.p')==='1',deco=false,selId=null,drag=null,frame=0;
+let roomDirty=localStorage.getItem(ROOMKEY+'.p')==='1',deco=false,editNames=false,selId=null,drag=null,frame=0;
 function saveRoom(){roomDirty=true;try{localStorage.setItem(ROOMKEY,JSON.stringify(room));localStorage.setItem(ROOMKEY+'.p','1')}catch{}}
 // 바닥 물건(러그)이 먼저, 나머지는 발 위치(y)가 위쪽인 것부터 → 앞에 있는 게 위에 그려짐
 function ents(){
@@ -326,7 +333,7 @@ console.assert(JSON.stringify(luck('a','b','2026-12-09'))===JSON.stringify(luck(
 console.assert(when({date:'2026-12-24',end:'2026-12-26',time:'19:00',endTime:'11:00'})==='12/24 19:00\n~ 12/26 11:00'&&when({date:'2026-12-24',time:'09:00',endTime:'10:00'})==='09:00 ~ 10:00'&&on({date:'2026-12-24',end:'2026-12-26'},'2026-12-25'),'when/on');
 
 function sub(title){app.style.setProperty('--c','#9b6bff');return`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><b>${title}</b></header>`}
-function nameInputs(){return['m','f'].map(k=>`<label>${P[k].name}<input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required></label>`).join('')}
+function nameInputs(){return['m','f'].map(k=>`<label>${nick(k)}<input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required></label>`).join('')}
 function renderLuck(){
   const A=prof.m.name,B=prof.f.name,t=today();
   let res='';
@@ -345,7 +352,7 @@ function pillars(p){
     return`<div><small>${l}주</small>${v?`<i style="background:${EL_C[GAN_E[v[0]]]}">${GAN[v[0]]}<em>${GAN_K[v[0]]}</em></i><i style="background:${EL_C[JI_E[v[1]]]}">${JI[v[1]]}<em>${JI_K[v[1]]}</em></i>`:'<i class="na">?</i><i class="na">?</i>'}</div>`}).join('')}</div>`;
 }
 function renderSaju(){
-  const fs=['m','f'].map(k=>`<fieldset><legend>${P[k].name}</legend><input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required aria-label="${P[k].name} 이름">
+  const fs=['m','f'].map(k=>`<fieldset><legend>${nick(k)}</legend><input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required aria-label="${nick(k)} 이름">
 <label>생일(양력)<input type="date" name="${k}d" value="${esc(prof[k].birth||'')}" min="1900-01-01" max="2100-12-31" required></label>
 <label>태어난 시간<input type="time" name="${k}t" value="${esc(prof[k].time||'')}"></label></fieldset>`).join('');
   let res='';
@@ -368,12 +375,18 @@ function render(){
   if(!who){
     const t=today();
     const isItem=room.items.some(i=>i.id===selId);
-    app.innerHTML=`<header class="home-h"><h1>우리 방 💕</h1><p>${deco?'끌어서 옮기고, 눌러서 골라요':'캐릭터를 누르면 일정이 열려요'}</p></header>
+    app.style.setProperty('--c','#ff6f9a');
+    app.innerHTML=`<header class="home-h"><h1>${esc(room.title||'우리 방')} 💕</h1><p>${deco?'끌어서 옮기고, 눌러서 골라요':'캐릭터를 누르면 일정이 열려요'}</p>${deco||editNames?'':'<button class="rename" data-act="rename">✏️ 이름 바꾸기</button>'}</header>
+${editNames?`<section class="card"><form data-form="names">
+<label>방 이름<input name="title" value="${esc(room.title||'')}" placeholder="우리 방" maxlength="20"></label>
+<label>🐻 애칭<input name="m" value="${esc(room.names?.m||'')}" placeholder="남자친구" maxlength="10"></label>
+<label>🐰 애칭<input name="f" value="${esc(room.names?.f||'')}" placeholder="여자친구" maxlength="10"></label>
+<div class="row2"><button type="button" data-act="rename">취소</button><button>저장</button></div></form></section>`:''}
 <div class="roomwrap"><canvas id="room" width="${RW}" height="${RH}" class="${deco?'deco':''}" role="img" aria-label="곰과 토끼가 있는 우리 방"></canvas></div>
 <div class="roomtools">${deco?`<div class="tray">${Object.entries(SPR).map(([t,s])=>`<button data-act="additem" data-t="${t}"><img src="${ICON[t]}" alt="">${s.n}</button>`).join('')}</div>
 <div class="row"><button class="del" data-act="delitem"${isItem?'':' disabled'}>🗑️ 치우기</button><button class="done" data-act="deco">✔ 다 꾸몄어요</button></div>`
 :`<button class="decobtn" data-act="deco">🛋️ 우리 방 꾸미기</button>`}</div>
-<div class="pick">${['m','f'].map(k=>`<button class="chip ${k}" data-act="pick" data-who="${k}"><img src="${CHIMG[k]}" alt=""><span>${P[k].name}<small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></span></button>`).join('')}</div>
+<div class="pick">${['m','f'].map(k=>`<button class="chip ${k}" data-act="pick" data-who="${k}"><img src="${CHIMG[k]}" alt=""><span>${nick(k)}<small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></span></button>`).join('')}</div>
 <div class="menu"><button data-act="page" data-p="luck"><span>🔮</span>오늘의 커플 운세</button><button data-act="page" data-p="saju"><span>☯️</span>커플 사주 궁합</button></div>
 ${code?`<div class="linked"><button data-act="share" aria-label="커플 코드 다시 공유">💞 연결됨</button>·<button data-act="unlink">연결 해제</button></div>`:`<div class="link"><button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 일정과 방이 함께 보여요</small></div>`}`;
     bindRoom();
@@ -383,7 +396,7 @@ ${code?`<div class="linked"><button data-act="share" aria-label="커플 코드 �
   const mine=events.filter(e=>e.who===who);
   const list=mine.filter(e=>on(e,sel)).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
   app.style.setProperty('--c',p.color);
-  app.innerHTML=`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><span class="mini">${p.svg}</span><b>${p.name}의 일정</b></header>
+  app.innerHTML=`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><span class="mini">${p.svg}</span><b>${nick(who)}의 일정</b></header>
 <section class="cal"><div class="nav"><button data-act="prev" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button data-act="next" aria-label="다음 달">▶</button></div>
 <div class="grid wk">${[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')}</div>
 <div class="grid">${cells(y,m).map((d,i)=>{if(!d)return'<span></span>';const k=ds(y,m,d),c=[HOL[k]||i%7===0?'red':i%7===6?'blue':'',k===t?'today':'',k===sel?'sel':'',mine.some(e=>on(e,k))?'has':''].join(' ');return`<button data-act="day" data-d="${k}" class="${c}"${HOL[k]?` title="${HOL[k]}"`:''}>${d}</button>`}).join('')}</div></section>
@@ -414,7 +427,8 @@ app.addEventListener('click',async e=>{
   }
   if(a==='share'){shareCode();return}
   if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
-  else if(a==='deco'){deco=!deco;selId=null;if(!deco)sync()}
+  else if(a==='rename')editNames=!editNames;
+  else if(a==='deco'){deco=!deco;selId=null;editNames=false;if(!deco)sync()}
   else if(a==='additem'){const id='i'+Date.now().toString(36);room.items.push({id,t:b.dataset.t,x:64,y:82});selId=id;saveRoom()}
   else if(a==='delitem'){room.items=room.items.filter(i=>i.id!==selId);selId=null;saveRoom()}
   else if(a==='page'){page=b.dataset.p;history.pushState(1,'');scrollTo(0,0)}
@@ -433,6 +447,11 @@ app.addEventListener('click',async e=>{
 app.addEventListener('submit',e=>{
   e.preventDefault();
   const kind=e.target.dataset.form;
+  if(kind==='names'){ // 방 제목·애칭 → 방과 같이 저장·동기화
+    const g=e.target.elements;
+    room.title=str(g.title.value,20);room.names={m:str(g.m.value,10),f:str(g.f.value,10)};
+    editNames=false;saveRoom();render();sync();return;
+  }
   if(kind){ // 운세·사주 입력 → 이 폰에만 저장
     const g=e.target.elements;
     for(const k of['m','f']){prof[k].name=g[k+'n'].value.trim();if(kind==='saju'){prof[k].birth=g[k+'d'].value;prof[k].time=g[k+'t'].value}}
