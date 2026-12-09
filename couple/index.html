@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리일정">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>우리 일정</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#fff0f5,#eef5ff);min-height:100vh;color:#444}
+#app{max-width:480px;margin:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.home-h{text-align:center;margin:48px 0 28px}
+.home-h h1{margin:0;font-size:32px;color:#ff6f9a}
+.home-h p{margin:8px 0 0;color:#888}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.char{background:#fff;border-radius:28px;padding:22px 8px 16px;box-shadow:0 8px 24px #0000000f;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .15s}
+.char:active{transform:scale(.95)}
+.char{perspective:400px}
+.char svg{width:116px;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));animation:sway 4s ease-in-out infinite}
+.char svg .body{transform-box:fill-box;transform-origin:50% 100%;animation:hop 1.8s ease-in-out infinite}
+.char svg .shadow{transform-box:fill-box;transform-origin:center;animation:shad 1.8s ease-in-out infinite}
+.char svg .ear{transform-box:fill-box;transform-origin:50% 100%;animation:wig 2.6s ease-in-out infinite}
+.char svg .ear.r{animation-delay:-.4s}
+.char.f svg,.char.f svg *{animation-delay:-.9s}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.05,.95)}35%,60%{transform:translateY(-14px) scale(.97,1.03)}}
+@keyframes shad{35%,60%{transform:scale(.65);opacity:.5}}
+@keyframes sway{0%,100%{transform:rotateY(-14deg)}50%{transform:rotateY(14deg)}}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}80%{transform:rotate(-8deg)}90%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.char svg,.char svg *{animation:none!important}}
+.char b{font-size:18px}.char.m b{color:#4a8ff0}.char.f b{color:#ff6f9a}
+.char small{color:#999}
+.link{margin-top:24px;background:#fff;border-radius:20px;padding:16px;text-align:center;color:#888;font-size:14px;box-shadow:0 8px 24px #0000000f}
+.link code{display:block;margin:8px 0;font-size:18px;letter-spacing:1px;color:#555;word-break:break-all}
+.link div button{margin:0 6px;padding:8px 12px;border-radius:12px;background:#f5f5f8}
+.link .go{background:linear-gradient(90deg,#6aa8ff,#ff8fb1);color:#fff;font-weight:700;padding:12px 20px;border-radius:16px;font-size:16px;display:block;margin:0 auto 8px}
+.bar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.bar>button{font-size:34px;width:44px;height:44px;color:var(--c)}
+.mini svg{width:40px;height:46px}
+.bar b{font-size:20px;color:var(--c)}
+.cal,.day{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px #0000000f;margin-bottom:16px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.nav button{width:44px;height:44px;color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wk span{font-size:12px;color:#aaa;padding:4px 0}
+.wk span:first-child{color:#e5484d}.wk span:last-child{color:#3b82f6}
+.grid button{aspect-ratio:1;border-radius:50%;position:relative;font-size:15px}
+.grid button.red{color:#e5484d;font-weight:600}
+.grid button.blue{color:#3b82f6}
+.grid button.today{font-weight:800;box-shadow:inset 0 0 0 2px var(--c)}
+.grid button.sel{background:var(--c);color:#fff}
+.grid button.has::after{content:'';position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c)}
+.grid button.sel.has::after{background:#fff}
+.day h2{margin:0 0 12px;font-size:18px}
+.day h2 em{font-style:normal;font-size:14px;color:#e5484d;margin-left:6px}
+.day ul{list-style:none;margin:0 0 12px;padding:0}
+.day li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #eee}
+.day time{font-size:13px;color:var(--c);min-width:58px;font-weight:600;white-space:pre-line}
+.day li span{flex:1;word-break:break-all}
+.day li button{width:36px;height:36px;color:#ccc;font-size:22px}
+.empty{color:#bbb;text-align:center;margin:8px 0 16px}
+form{display:grid;gap:8px}
+form label{display:flex;align-items:center;gap:6px;font-size:14px;color:#888}
+form input{border:1.5px solid #eee;border-radius:12px;padding:10px;font:inherit;font-size:16px;min-width:0;background:#fff}
+form input[type=date]{flex:1}
+form input[type=time]{width:138px;flex:none}
+form button{background:var(--c);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 그라데이션 음영 + 하이라이트로 입체감, 점프·그림자 애니메이션은 CSS
+const SHADOW=`<radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+const EYES=(y)=>`<circle cx="45" cy="${y}" r="5.2" fill="#2a1a14"/><circle cx="46.8" cy="${y-1.8}" r="1.9" fill="#fff"/><circle cx="75" cy="${y}" r="5.2" fill="#2a1a14"/><circle cx="76.8" cy="${y-1.8}" r="1.9" fill="#fff"/>`;
+const BEAR=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${SHADOW}
+<radialGradient id="bf" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#e9b688"/><stop offset=".55" stop-color="#bf7f4f"/><stop offset="1" stop-color="#7a4627"/></radialGradient>
+<radialGradient id="bm" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6ea"/><stop offset="1" stop-color="#e3bf98"/></radialGradient>
+<radialGradient id="bb" cx="38%" cy="25%" r="80%"><stop offset="0" stop-color="#a9d0ff"/><stop offset="1" stop-color="#3a78db"/></radialGradient></defs>
+<ellipse class="shadow" cx="60" cy="134" rx="34" ry="5" fill="url(#sh)"/>
+<g class="body"><ellipse cx="60" cy="112" rx="30" ry="23" fill="url(#bb)"/><ellipse cx="60" cy="112" rx="10" ry="12" fill="#fff" opacity=".18"/>
+<circle cx="28" cy="32" r="14" fill="url(#bf)"/><circle cx="28" cy="33" r="7" fill="#f2b6a0"/><circle cx="92" cy="32" r="14" fill="url(#bf)"/><circle cx="92" cy="33" r="7" fill="#f2b6a0"/>
+<circle cx="60" cy="62" r="38" fill="url(#bf)"/><ellipse cx="60" cy="77" rx="17" ry="13" fill="url(#bm)"/>
+<ellipse cx="60" cy="71" rx="6.5" ry="4.8" fill="#3a2418"/><ellipse cx="58" cy="69.4" rx="2.2" ry="1.2" fill="#fff" opacity=".75"/>
+<path d="M54 80Q60 85 66 80" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/>${EYES(60)}
+<ellipse cx="35" cy="74" rx="6" ry="4" fill="#ff7f7f" opacity=".4"/><ellipse cx="85" cy="74" rx="6" ry="4" fill="#ff7f7f" opacity=".4"/>
+<ellipse cx="46" cy="38" rx="13" ry="6" fill="#fff" opacity=".28" transform="rotate(-20 46 38)"/></g></svg>`;
+const BUNNY=`<svg viewBox="0 0 120 140" aria-hidden="true"><defs>${SHADOW}
+<radialGradient id="rf" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#f6eff3"/><stop offset="1" stop-color="#d8c4d0"/></radialGradient>
+<linearGradient id="re" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd3e1"/><stop offset="1" stop-color="#ff98b6"/></linearGradient>
+<radialGradient id="rd" cx="38%" cy="25%" r="80%"><stop offset="0" stop-color="#ffd0df"/><stop offset="1" stop-color="#ff5f8f"/></radialGradient></defs>
+<ellipse class="shadow" cx="60" cy="134" rx="34" ry="5" fill="url(#sh)"/>
+<g class="body"><ellipse cx="60" cy="112" rx="30" ry="23" fill="url(#rd)"/><ellipse cx="60" cy="112" rx="10" ry="12" fill="#fff" opacity=".2"/>
+<g class="ear"><ellipse cx="44" cy="22" rx="10" ry="25" fill="url(#rf)" transform="rotate(-12 44 47)"/><ellipse cx="44" cy="24" rx="5" ry="17" fill="url(#re)" transform="rotate(-12 44 47)"/></g>
+<g class="ear r"><ellipse cx="76" cy="22" rx="10" ry="25" fill="url(#rf)" transform="rotate(12 76 47)"/><ellipse cx="76" cy="24" rx="5" ry="17" fill="url(#re)" transform="rotate(12 76 47)"/></g>
+<circle cx="60" cy="66" r="36" fill="url(#rf)"/>
+<path d="M80 36l12-8v16zM80 36l-12-8v16z" fill="#ff6f9a"/><circle cx="80" cy="36" r="4.2" fill="#ff4f86"/>
+${EYES(64)}<path d="M56.5 73h7l-3.5 4z" fill="#ff7fa6"/>
+<path d="M60 77q-3 5-7 2M60 77q3 5 7 2" stroke="#8a5a6a" stroke-width="2" fill="none" stroke-linecap="round"/>
+<ellipse cx="37" cy="77" rx="6" ry="4" fill="#ff7fa6" opacity=".45"/><ellipse cx="83" cy="77" rx="6" ry="4" fill="#ff7fa6" opacity=".45"/>
+<ellipse cx="47" cy="44" rx="12" ry="6" fill="#fff" opacity=".7" transform="rotate(-20 47 44)"/></g></svg>`;
+// 대한민국 공휴일 (우주항공청 월력요항 기준, 대체공휴일 포함)
+// shortcut: 2026~2027년만 들어 있음, 2028년 월력요항 발표(매년 6월) 후 추가
+const HOL={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+'2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+const P={m:{name:'남자친구',color:'#4a8ff0',svg:BEAR},f:{name:'여자친구',color:'#ff6f9a',svg:BUNNY}};
+const KEY='couple.events.v1',CODEKEY='couple.code';
+// 공개용 키: 표에는 직접 접근 못 하고, 커플 코드를 받는 함수만 부를 수 있음
+const SB='https://yidwivluaqeczfugfwyl.supabase.co/rest/v1/rpc/',PK='sb_publishable_FsXIYfsia7n51gr3pnFGrQ_Gx3lQJWb';
+const app=document.getElementById('app');
+let events=load(),who=null,view=new Date(),sel=today(),code=localStorage.getItem(CODEKEY),syncing=false,again=false;
+
+async function rpc(fn,body){
+  const r=await fetch(SB+fn,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(fn+' '+r.status);
+  return r.status===204?null:r.json();
+}
+// 안 올라간 일정(p)을 먼저 올리고, 서버 목록 + 아직 못 올린 것으로 교체
+async function sync(){
+  if(!code)return;
+  if(syncing){again=true;return} // 진행 중이면 끝난 뒤 한 번 더
+  syncing=true;
+  try{
+    for(const e of events.filter(e=>e.p)){
+      await rpc('couple_add',{p_code:code,p_id:e.id,p_who:e.who,p_date:e.date,p_end_date:e.end||e.date,p_time:e.time||'',p_end_time:e.endTime||'',p_text:e.text});
+      delete e.p;
+    }
+    const remote=await rpc('couple_list',{p_code:code});
+    events=remote.map(r=>({id:r.id,who:r.who,date:r.date,end:r.end_date,time:r.time,endTime:r.end_time,text:r.text})).concat(events.filter(e=>e.p));
+    save();
+    if(document.activeElement?.tagName!=='INPUT')render(); // 입력 중이면 지우지 않음
+  }catch(err){console.warn('sync',err)}
+  finally{syncing=false;if(again){again=false;sync()}}
+}
+function newCode(){const A='abcdefghjkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(16))].map(b=>A[b%A.length]).join('')}
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(events))}catch{alert('저장 공간을 쓸 수 없어요. 앱을 닫으면 일정이 사라질 수 있어요.')}}
+function pad(n){return String(n).padStart(2,'0')}
+function ds(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+function today(){const t=new Date();return ds(t.getFullYear(),t.getMonth(),t.getDate())}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 달력 칸: 앞쪽 빈칸(0) + 1..말일 + 뒤쪽 빈칸, 7의 배수
+function cells(y,m){const a=Array(new Date(y,m,1).getDay()).fill(0);for(let d=1;d<=new Date(y,m+1,0).getDate();d++)a.push(d);while(a.length%7)a.push(0);return a}
+console.assert(cells(2026,11).length===35&&cells(2026,11)[2]===1&&cells(2026,1).length===28,'cells');
+// 그날이 일정 기간 안에 있는지 (end 없는 옛 일정은 하루짜리)
+function on(e,k){return e.date<=k&&k<=(e.end||e.date)}
+function md(d){return +d.slice(5,7)+'/'+ +d.slice(8)}
+function when(e){
+  const end=e.end||e.date,s=e.time||'',t=e.endTime||'';
+  if(end!==e.date)return `${md(e.date)} ${s}\n~ ${md(end)} ${t}`.trim();
+  return t?`${s} ~ ${t}`:(s||'하루 종일');
+}
+console.assert(when({date:'2026-12-24',end:'2026-12-26',time:'19:00',endTime:'11:00'})==='12/24 19:00\n~ 12/26 11:00'&&when({date:'2026-12-24',time:'09:00',endTime:'10:00'})==='09:00 ~ 10:00'&&on({date:'2026-12-24',end:'2026-12-26'},'2026-12-25'),'when/on');
+
+function render(){
+  if(!who){
+    const t=today();
+    app.innerHTML=`<header class="home-h"><h1>우리 일정 💕</h1><p>누구의 일정을 볼까요?</p></header>
+<div class="pick">${['m','f'].map(k=>`<button class="char ${k}" data-act="pick" data-who="${k}">${P[k].svg}<b>${P[k].name}</b><small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></button>`).join('')}</div>
+<div class="link">${code?`💞 연결됨 · 코드 <code>${esc(code)}</code><div><button data-act="share">코드 공유</button><button data-act="unlink">연결 해제</button></div>`:`<button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 서로의 일정이 보여요</small>`}</div>`;
+    return;
+  }
+  const p=P[who],y=view.getFullYear(),m=view.getMonth(),t=today();
+  const mine=events.filter(e=>e.who===who);
+  const list=mine.filter(e=>on(e,sel)).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+  app.style.setProperty('--c',p.color);
+  app.innerHTML=`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><span class="mini">${p.svg}</span><b>${p.name}의 일정</b></header>
+<section class="cal"><div class="nav"><button data-act="prev" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button data-act="next" aria-label="다음 달">▶</button></div>
+<div class="grid wk">${[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')}</div>
+<div class="grid">${cells(y,m).map((d,i)=>{if(!d)return'<span></span>';const k=ds(y,m,d),c=[HOL[k]||i%7===0?'red':i%7===6?'blue':'',k===t?'today':'',k===sel?'sel':'',mine.some(e=>on(e,k))?'has':''].join(' ');return`<button data-act="day" data-d="${k}" class="${c}"${HOL[k]?` title="${HOL[k]}"`:''}>${d}</button>`}).join('')}</div></section>
+<section class="day"><h2>${+sel.slice(5,7)}월 ${+sel.slice(8)}일${HOL[sel]?` <em>${HOL[sel]}</em>`:''}</h2>
+${list.length?`<ul>${list.map(e=>`<li><time>${esc(when(e))}</time><span>${esc(e.text)}</span><button data-act="del" data-id="${esc(e.id)}" aria-label="삭제">×</button></li>`).join('')}</ul>`:'<p class="empty">일정이 없어요</p>'}
+<form><input name="text" placeholder="일정 내용" required maxlength="100" aria-label="일정 내용">
+<label>시작<input type="date" name="d1" value="${sel}" required aria-label="시작 날짜"><input type="time" name="t1" value="00:00" aria-label="시작 시간"></label>
+<label>종료<input type="date" name="d2" value="${sel}" required aria-label="종료 날짜"><input type="time" name="t2" aria-label="종료 시간"></label>
+<button>추가</button></form></section>`;
+}
+
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='link'){
+    let c=prompt('상대에게 받은 커플 코드를 입력하세요.\n처음 연결한다면 비워두고 확인을 누르면 새 코드를 만들어요.');
+    if(c===null)return;
+    c=c.toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(!c)c=newCode();
+    else if(c.length<16){alert('코드가 올바르지 않아요. 16자리를 확인해 주세요.');return}
+    code=c;localStorage.setItem(CODEKEY,c);
+    events.forEach(x=>x.p=1); // 이 폰에 있던 일정도 함께 올림
+    save();render();sync();return;
+  }
+  if(a==='share'){
+    const t=`우리 일정 앱: ${location.origin+location.pathname}\n커플 코드: ${code}`;
+    if(navigator.share)navigator.share({text:t}).catch(()=>{});
+    else navigator.clipboard.writeText(t).then(()=>alert('코드를 복사했어요'),()=>prompt('이 내용을 복사하세요',t));
+    return;
+  }
+  if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
+  else if(a==='pick'){who=b.dataset.who;sel=today();view=new Date();history.pushState(1,'');sync()}
+  else if(a==='home'){history.back();return}
+  else if(a==='prev'||a==='next')view=new Date(view.getFullYear(),view.getMonth()+(a==='next'?1:-1),1);
+  else if(a==='day')sel=b.dataset.d;
+  else if(a==='del'){
+    if(!confirm('이 일정을 삭제할까요?'))return;
+    const id=b.dataset.id,it=events.find(x=>x.id===id);
+    if(code&&it&&!it.p){try{await rpc('couple_del',{p_code:code,p_id:id})}catch{alert('인터넷 연결을 확인하고 다시 시도해 주세요.');return}}
+    events=events.filter(x=>x.id!==id);save();
+  }
+  render();
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=e.target.elements,text=f.text.value.trim();if(!text)return;
+  const d1=f.d1.value,d2=f.d2.value||d1,t1=f.t1.value,t2=f.t2.value;
+  if(d2<d1||(d2===d1&&t1&&t2&&t2<t1)){alert('종료가 시작보다 빨라요.');return}
+  if((new Date(d2)-new Date(d1))/864e5>366){alert('기간은 1년까지 설정할 수 있어요.');return}
+  events.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who,date:d1,end:d2,time:t1,endTime:t2,text,p:1});
+  save();render();sync();
+});
+// 앱으로 돌아올 때마다 상대가 넣은 일정 불러오기
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// 휴대폰 뒤로가기 → 첫 화면
+addEventListener('popstate',()=>{who=null;render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();sync();
+</script>
+</body>
+</html>
