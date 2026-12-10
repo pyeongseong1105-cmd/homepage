@@ -16,9 +16,8 @@
    COLOUR warm tile floor, rack blue #2f62b0, beam orange #f28a1e; kraft ok, yellow near, red short
    TYPE Jua for titles, numbers and tags + Noto Sans KR for text
    LAYOUT laptop: map left, rack grid and item card right, item table and alarms below; phone: map, rack, item, table */
-:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#191d26);--ink:light-dark(#2e241c,#f1ebe2);--mute:light-dark(#76675a,#a9a19a);--card:light-dark(#fffdf8,#232937);--line:light-dark(#e3d8c8,#353d4e);--soft:light-dark(#f6f1e8,#1d222d);
- --tile:light-dark(#e8e0d2,#3a4050);--tile2:light-dark(#e0d7c7,#353b4a);--up:#2f62b0;--beam:#f28a1e;--red:#e0483b;--yel:#e9b11c;--ok:#3f9a5a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0c0f1c;--ink:#e6e8f0;--mute:#8a90a6;--card:#151a2c;--line:#252b42;--soft:#1b2034;--acc:#8b8cf6;--pos:#4ade80;--neg:#f87171;
+ --tile:#e8e0d2;--tile2:#e0d7c7;--up:#2f62b0;--beam:#f28a1e;--red:#e0483b;--yel:#e9b11c;--ok:#3f9a5a}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -121,6 +120,39 @@ svg text{font-family:Jua,sans-serif}
 @media(prefers-reduced-motion:reduce){.wk .hd,.ptr{animation:none}}
 @media(max-width:900px){.grid,.lower{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){header{gap:10px}.sp{display:none}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}table.ed .mi{display:table-cell}.qe{width:5.5em}.cell{min-height:48px}}
+/* 대시보드 패널 (창고 그림 카드는 밝은 색 그대로) */
+.mapc{--card:#fffdf8;--line:#e3d8c8;--mute:#76675a;--ink:#2e241c;background:#fffdf8;color:#2e241c}
+.card{border-radius:10px;padding:14px 16px;border-color:var(--line)}
+.card h2,.rh h2{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:15px;letter-spacing:-.01em}
+.side .card,.lower .card{font-size:14px}
+.big b{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:22px}
+.loc{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:12px;background:#2b3160;border-radius:5px;padding:2px 7px}
+.st{font-family:"Noto Sans KR",sans-serif;font-size:12px;border-radius:4px;padding:0 6px;line-height:20px;background:transparent!important;border:1px solid currentColor}
+.st.crit{color:var(--neg)}.st.low{color:#fbbf24}.st.ok{color:var(--pos)}.st.none{color:var(--mute)}
+.chip{min-height:28px;border-radius:6px;font-size:13px;padding:0 9px;background:var(--soft);color:var(--ink)}
+.chip.on{background:#2b3160;border-color:var(--acc);color:#fff}
+.chips .chip[data-f]::before{content:"";display:inline-block;width:12px;height:12px;border:1px solid var(--mute);border-radius:3px;margin-right:6px;vertical-align:-1px}
+.chips .chip.on[data-f]::before{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 2px #2b3160}
+.btn{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:15px;border-radius:8px;min-height:40px}
+.btn.blue{background:#5b5ce6}
+.x,.sbtn{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;min-height:30px;padding:0 10px;cursor:pointer}
+input,select{background:#0f1324;border-color:var(--line)}
+.cell{background:var(--soft);border-color:var(--line);border-radius:6px}
+.el .lab{font-family:"Noto Sans KR",sans-serif;font-size:12px}
+.thead{gap:8px 10px}.thead h2{flex:0 1 auto}.thead .hint{margin-left:auto;font-size:12px}
+.scroll{max-height:560px;border-top:1px solid var(--line)}
+table{font-size:13px}
+th{font-size:12px;padding:8px;background:var(--card);border-bottom:1px solid var(--line);color:var(--mute);font-weight:500}
+th[data-sort]{cursor:pointer;user-select:none}th[data-sort]::after{content:" ↕";opacity:.5}th.asc::after{content:" ▲";opacity:1}th.desc::after{content:" ▼";opacity:1}
+td{padding:9px 8px;border-bottom:1px solid #1e2338;vertical-align:middle}
+td.nm{font-weight:700;color:#f1f2f8}td b.n{font-weight:700;color:#fff}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+tbody tr:hover,tbody tr.on{background:#1b2140}
+.gg{display:block;width:96px;height:18px}
+.al{border-color:#1e2338}.al .q{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:14px}
+.log li{border-color:#1e2338;font-size:13px}.log .v{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:14px}.log .o{color:var(--neg)}.log .i{color:var(--pos)}
+.bell{background:var(--card)}
+@media(max-width:600px){.gg{width:60px}}
 </style>
 </head>
 <body>
@@ -144,9 +176,9 @@ svg text{font-family:Jua,sans-serif}
 </div>
 <div class="lower">
  <div class="card">
-  <div class="thead"><h2 id="thd">품목별 재고</h2><input id="q" type="search" placeholder="품번·품명·규격·위치 검색" aria-label="품목 검색"></div>
+  <div class="thead"><h2 id="thd">품목별 재고</h2><button class="sbtn" id="csv" type="button">엑셀 저장</button><span class="hint">행을 누르면 상세, 단위(EA)</span><input id="q" type="search" placeholder="품번·품명·규격·위치 검색" aria-label="품목 검색"></div>
   <div class="chips" id="flt" style="margin:0 0 8px"></div>
-  <div class="scroll"><table><thead><tr><th>품번</th><th>품명</th><th class="num">보유</th><th class="num">안전</th><th class="num hide-s mi">미납</th><th class="hide-s">위치</th><th>상태</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th data-sort="pn">품번</th><th data-sort="name">품명</th><th class="num" data-sort="stock">보유</th><th class="num" data-sort="safe">안전</th><th class="num" data-sort="gap">여유</th><th class="num hide-s mi" data-sort="mi">미납</th><th class="hide-s">보유 / 안전</th><th class="hide-s">위치</th><th data-sort="st">상태</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
  <div class="side">
   <div class="card" id="alarms"></div>
@@ -181,7 +213,7 @@ GEO.push({fl:1,x:1012,y:40,w:130,d:120,dir:'h',code:'Y',lv:4,bays:4},{fl:1,x:116
 GEO.push({fl:2,x:1264,y:384,w:65,d:100,dir:'v',code:'2J',lv:4,bays:1});
 
 let S={items:[],racks:GEO.map(g=>({code:g.code,lv:g.lv,bays:g.bays})),log:[],alarms:[]};
-let ui={fl:1,rack:null,cell:null,pn:null,q:'',f:'all',sound:true};
+let ui={fl:1,rack:null,cell:null,pn:null,q:'',f:'all',sound:true,sort:{k:'pn',d:1}};
 try{const u=JSON.parse(localStorage.getItem('warehouse.ui2'));if(u)Object.assign(ui,{fl:u.fl||1,sound:u.sound!==false})}catch(e){}
 /* Supabase: 허용 목록(wh_allow)에 있는 로그인 사용자만 읽고 씀. 수량은 wh_move 함수로만 바꿔 동시 불출에도 합계가 맞음 */
 let sb=null,loaded=false,undoMove=null,mine=0;const SY={items:{},racks:[]};
@@ -319,8 +351,15 @@ function renderTable(){
  $('#tb').closest('table').classList.toggle('ed',!!ui.edit);
  const qe=(i,k)=>`<input class="qe" type="number" min="0" step="1" inputmode="numeric" data-pn="${esc(i.pn)}" data-k="${k}" value="${i[k]}" aria-label="${esc(i.pn)} ${{stock:'보유',safe:'안전재고',mi:'미납'}[k]}">`;
  $('#thd').textContent=q?'모든 층 검색 결과':ui.fl+'층 품목별 재고';
- const rows=S.items.filter(i=>pass(i,ui.f,!!q)&&(!q||(i.pn+' '+i.name+' '+i.spec+' '+i.locs.join(' ')+' '+i.etc).toLowerCase().includes(q)));
- $('#tb').innerHTML=rows.map(i=>{const st=stOf(i);return `<tr data-pn="${esc(i.pn)}" class="${ui.pn===i.pn?'on':''}"><td class="mono">${esc(i.pn)}</td><td>${esc(i.name)}</td>${ui.edit?`<td class="num">${qe(i,'stock')}</td><td class="num">${qe(i,'safe')}</td><td class="num mi">${qe(i,'mi')}</td>`:`<td class="num jua" style="font-size:16px">${nf(i.stock)}</td><td class="num">${i.safe?nf(i.safe):'-'}</td><td class="num hide-s mi">${i.mi?nf(i.mi):'-'}</td>`}<td class="hide-s meta">${esc(i.locs.join(', ')||i.etc||'-')}</td><td><span class="st ${st}">${STL[st]}</span></td></tr>`}).join('')||'<tr><td colspan="7" class="hint">맞는 품목이 없어요.</td></tr>'}
+ const SK={pn:i=>i.pn,name:i=>i.name.toLowerCase(),stock:i=>i.stock,safe:i=>i.safe,gap:i=>i.safe?i.stock-i.safe:-1e12,mi:i=>i.mi,st:i=>RANK[stOf(i)]},sk=SK[ui.sort.k],d=ui.sort.d;
+ document.querySelectorAll('th[data-sort]').forEach(t=>t.className=(t.classList.contains('num')?'num ':'')+(t.classList.contains('hide-s')?'hide-s ':'')+(t.classList.contains('mi')?'mi ':'')+(t.dataset.sort===ui.sort.k?d>0?'asc':'desc':''));
+ const rows=S.items.filter(i=>pass(i,ui.f,!!q)&&(!q||(i.pn+' '+i.name+' '+i.spec+' '+i.locs.join(' ')+' '+i.etc).toLowerCase().includes(q))).sort((x,y)=>{const a=sk(x),b=sk(y);return (a<b?-1:a>b?1:0)*d});
+ ROWS=rows;
+ $('#tb').innerHTML=rows.map(i=>{const st=stOf(i),g=i.stock-i.safe;return `<tr data-pn="${esc(i.pn)}" class="${ui.pn===i.pn?'on':''}"><td class="mono">${esc(i.pn)}</td><td class="nm">${esc(i.name)}</td>${ui.edit?`<td class="num">${qe(i,'stock')}</td><td class="num">${qe(i,'safe')}</td>`:`<td class="num"><b class="n">${nf(i.stock)}</b></td><td class="num">${i.safe?nf(i.safe):'-'}</td>`}<td class="num ${i.safe?g<0?'neg':'pos':''}">${i.safe?(g>0?'+':'')+nf(g):'-'}</td>${ui.edit?`<td class="num mi">${qe(i,'mi')}</td>`:`<td class="num hide-s mi">${i.mi?nf(i.mi):'-'}</td>`}<td class="hide-s">${gauge(i)}</td><td class="hide-s meta" style="white-space:nowrap">${esc(i.locs.join(', ')||i.etc||'-')}</td><td><span class="st ${st}">${STL[st]}</span></td></tr>`}).join('')||'<tr><td colspan="9" class="hint">맞는 품목이 없어요.</td></tr>'}
+/* 보유/안전 게이지: 안전재고를 가운데 선으로, 2배까지 채움 */
+function gauge(i){if(!i.safe)return '<span class="meta">-</span>';const r=Math.min(i.stock/i.safe/2,1),c=i.stock<i.safe?'var(--neg)':i.stock<=i.safe*1.3?'#fbbf24':'var(--acc)';
+ return `<svg class="gg" viewBox="0 0 96 18" aria-label="보유 ${i.stock}, 안전 ${i.safe}"><rect y="6" width="96" height="6" rx="3" fill="#232a45"/><rect y="6" width="${(96*r).toFixed(1)}" height="6" rx="3" fill="${c}"/><line x1="48" x2="48" y1="2" y2="16" stroke="#e6e8f0" stroke-width="1.5"/></svg>`}
+let ROWS=[];
 
 function renderLog(){$('#log').innerHTML=S.log.slice(0,8).map(l=>`<li><span class="t">${fmt(l.t)}</span><span>${esc(l.pn)}<br><span class="meta">${esc(l.dept)} ${esc(l.who)}</span></span><span class="v ${l.type==='out'?'o':'i'}">${l.type==='out'?'−':'+'}${nf(l.q)}</span></li>`).join('')||'<li class="hint">아직 기록이 없어요. 품목을 골라 불출이나 입고를 해 보세요.</li>'}
 
@@ -353,6 +392,9 @@ document.addEventListener('click',e=>{
  const t=e.target;
  if(t.closest('.qe'))return;
  if(t.closest('[data-edit]')){ui.edit=!ui.edit;renderTable();return}
+ const th=t.closest('th[data-sort]');if(th){const k=th.dataset.sort;ui.sort={k,d:ui.sort.k===k?-ui.sort.d:(k==='pn'||k==='name'?1:-1)};renderTable();return}
+ if(t.closest('#csv')){const c=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L=[['품번','품명','규격','보유','안전재고','여유','미납','위치','상태'],...ROWS.map(i=>[i.pn,i.name,i.spec,i.stock,i.safe,i.safe?i.stock-i.safe:'',i.mi,i.locs.join(', ')||i.etc,STL[stOf(i)]])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(c).join(',')).join('\r\n')],{type:'text/csv'}));a.download=`자재창고_${ui.q?'검색':ui.fl+'층'}_${today()}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
  const un=t.closest('[data-unassign]');if(un){const i=IT[un.dataset.unassign];snap();i.locs=i.locs.filter(k=>k!==ui.cell);save();render();toast(`${i.pn}를 ${ui.cell}에서 뺐어요`,false,true);return}
  const p=t.closest('[data-pn]');if(p){pickItem(p.dataset.pn);if(innerWidth<900&&!t.closest('.cell'))$('#item').scrollIntoView({behavior:'smooth',block:'start'});return}
  const c=t.closest('[data-cell]');if(c){ui.cell=ui.cell===c.dataset.cell?null:c.dataset.cell;renderRack();if(ui.cell){const a=$('#as');a&&a.focus({preventScroll:true})}return}
