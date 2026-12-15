@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffd6e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리일정">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>우리 일정</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#fff0f5,#eef5ff);min-height:100vh;color:#444}
+#app{max-width:480px;margin:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.home-h{text-align:center;margin:24px 0 16px}
+.home-h h1{margin:0;font-size:30px;color:#ff6f9a}
+.home-h p{margin:6px 0 0;color:#888;font-size:14px}
+.px{image-rendering:pixelated}
+.rename{margin-top:6px;font-size:12px;color:#bbb;padding:6px 10px}
+.row2{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+form .row2 button[type=button]{background:#f1f1f4;color:#777}
+.roomwrap{background:#fff;border-radius:24px;padding:8px;box-shadow:0 8px 24px #0000000f}
+#room{display:block;width:100%;image-rendering:pixelated;border-radius:16px;touch-action:manipulation;cursor:pointer}
+#room.deco{touch-action:none;outline:3px dashed #ffb3c8;outline-offset:-3px;cursor:grab}
+.roomtools{margin:12px 0 16px}
+.decobtn,.done{display:block;width:100%;padding:12px;border-radius:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#6aa8ff,#ff8fb1)}
+.tray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.tray button{background:#fff;border-radius:12px;padding:6px 2px;font-size:12px;color:#666;box-shadow:0 2px 8px #0000000d;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tray img{height:28px;max-width:56px;object-fit:contain;image-rendering:pixelated}
+.roomtools .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roomtools .row .del{background:#fff;border-radius:16px;padding:12px;color:#e5484d;font-weight:600;box-shadow:0 2px 8px #0000000d}
+.roomtools button:disabled{opacity:.4}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip{background:#fff;border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:0 6px 18px #0000000d;text-align:left}
+.chip img{width:32px;image-rendering:pixelated}
+.chip small{display:block;font-weight:400;color:#999;font-size:12px}
+.chip.m{color:#4a8ff0}.chip.f{color:#ff6f9a}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.menu button{background:linear-gradient(135deg,#f3ecff,#ffeef5);border-radius:20px;padding:14px 8px;font-weight:700;color:#7a5ad8;box-shadow:0 6px 18px #0000000d}
+.menu span{display:block;font-size:28px;margin-bottom:4px}
+.card{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px #0000000f;margin-bottom:16px}
+.card h3{margin:0 0 12px}
+fieldset{border:1.5px solid #f0eaff;border-radius:16px;padding:10px 12px 12px;display:grid;gap:8px;margin:0}
+legend{font-weight:700;color:#7a5ad8;padding:0 6px}
+.hint{color:#aaa;font-size:12px}
+.fortune{text-align:center}
+.fortune .date,.fortune .lbl{color:#999;margin:4px 0;font-size:14px}
+.score{font-size:56px;font-weight:800;color:#ff6f9a;line-height:1.1}
+.score small{font-size:22px}
+.meter{height:10px;background:#ffe3ec;border-radius:9px;overflow:hidden;margin:6px 20px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff9ab8,#ff5f8f)}
+.msg{font-size:17px;font-weight:600;color:#555;margin:16px 4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;text-align:left;background:#faf7ff;border-radius:16px;padding:14px;margin:0}
+dt{color:#9b6bff;font-size:14px}dd{margin:0;font-weight:600}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid #0002}
+.note{color:#bbb;font-size:12px;margin:12px 0 0}
+.pil{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.pil small{display:block;color:#999;margin-bottom:4px}
+.pil i{display:block;font-style:normal;color:#fff;font-size:24px;border-radius:12px;padding:6px 0;margin-bottom:6px;font-family:serif}
+.pil i em{display:block;font-style:normal;font-size:11px;font-family:inherit;opacity:.9}
+.pil i.na{background:#eee;color:#bbb}
+.dm{color:#666;line-height:1.6;margin:10px 0}
+.els{display:flex;justify-content:space-around;align-items:flex-end;height:90px;font-size:12px;color:#777}
+.els span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.els b{width:22px;border-radius:6px 6px 2px 2px}
+.gh{text-align:left;padding:0;list-style:none;margin:12px 0 0}
+.gh li{background:#faf7ff;border-radius:12px;padding:10px 12px;margin-bottom:8px;line-height:1.5}
+.link{margin-top:16px;background:#fff;border-radius:20px;padding:16px;text-align:center;color:#888;font-size:14px;box-shadow:0 8px 24px #0000000f}
+.linked{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:#bbb}
+.linked button{color:#aaa;padding:8px 4px}
+.linked button[data-act=unlink]{text-decoration:underline}
+.link .go{background:linear-gradient(90deg,#6aa8ff,#ff8fb1);color:#fff;font-weight:700;padding:12px 20px;border-radius:16px;font-size:16px;display:block;margin:0 auto 8px}
+.bar{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.bar>button{font-size:34px;width:44px;height:44px;color:var(--c)}
+.mini img{width:30px;image-rendering:pixelated;display:block}
+.bar b{font-size:20px;color:var(--c)}
+.cal,.day{background:#fff;border-radius:24px;padding:16px;box-shadow:0 8px 24px #0000000f;margin-bottom:16px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.nav button{width:44px;height:44px;color:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.wk span{font-size:12px;color:#aaa;padding:4px 0}
+.wk span:first-child{color:#e5484d}.wk span:last-child{color:#3b82f6}
+.grid button{aspect-ratio:1;border-radius:50%;position:relative;font-size:15px}
+.grid button.red{color:#e5484d;font-weight:600}
+.grid button.blue{color:#3b82f6}
+.grid button.today{font-weight:800;box-shadow:inset 0 0 0 2px var(--c)}
+.grid button.sel{background:var(--c);color:#fff}
+.grid button.has::after{content:'';position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c)}
+.grid button.sel.has::after{background:#fff}
+.day h2{margin:0 0 12px;font-size:18px}
+.day h2 em{font-style:normal;font-size:14px;color:#e5484d;margin-left:6px}
+.day ul{list-style:none;margin:0 0 12px;padding:0}
+.day li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #eee}
+.day time{font-size:13px;color:var(--c);min-width:58px;font-weight:600;white-space:pre-line}
+.day li span{flex:1;word-break:break-all}
+.day li button{width:36px;height:36px;color:#ccc;font-size:22px}
+.empty{color:#bbb;text-align:center;margin:8px 0 16px}
+form{display:grid;gap:8px}
+form label{display:flex;align-items:center;gap:6px;font-size:14px;color:#888}
+form input{border:1.5px solid #eee;border-radius:12px;padding:10px;font:inherit;font-size:16px;min-width:0;background:#fff}
+form input[type=date]{flex:1}
+form input[type=time]{width:138px;flex:none}
+form button{background:var(--c);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 대한민국 공휴일 (우주항공청 월력요항 기준, 대체공휴일 포함)
+// shortcut: 2026~2027년만 들어 있음, 2028년 월력요항 발표(매년 6월) 후 추가
+const HOL={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+'2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+// ── 픽셀 미니룸: 128×100 캔버스를 CSS로 키워서 도트 그대로 보이게 함
+const RW=128,RH=100,WALL=44;
+const PAL={k:'#3b2a2a',b:'#b9774a',l:'#e3a877',m:'#f6dcc0',n:'#2a1a14',p:'#f29a9a',s:'#4a8ff0',S:'#2f6cc8',w:'#ffffff',W:'#e2d3dc',r:'#ffaec6',d:'#ff6f9a',D:'#d94b78'};
+const CH={
+  m:['..kkk......kkk..','.kbbbk....kbbbk.','.kbpbkkkkkkbpbk.','..kbbbbbbbbbbk..','.kbllbbbbbbbbbk.','.kblbbbbbbbbbbk.','.kbbnbbbbbbnbbk.','.kbbnbbbbbbnbbk.','.kpbbbmmmmbbbpk.','.kbbbmmnnmmbbbk.','..kbbbmmmmbbbk..','...kkbbbbbbkk...','..kssssssssssk..','.kbsssSSsssssbk.','.kbssssssssssbk.','..kssssssssssk..','..kbbbk..kbbbk..','..kkkk....kkkk..'],
+  f:['....kk....kk....','...kwwk..kwwk...','...kwrk..kwrk...','...kwrk..kwrk...','...kwrk..kwrk...','..kkwwkkkkwwkk..','.kwwwwwwwwwwwwk.','.kwwwwwwwwwwwwk.','.kwwnwwwwwwnwwk.','.kwwnwwwwwwnwwk.','.krwwwwwrwwwwrk.','.kwwwwwkkwwwwwk.','..kWwwwwwwwwWk..','...kkwwwwwwkk...','..kddddddddddk..','.kwddDddddDddwk.','.kwddddddddddwk.','.kddddddddddddk.','..kkwwk..kwwkk..','...kkk....kkk...']
+};
+const HEART=['.kk.kk.','kddkddk','kdddddk','.kdddk.','..kdk..','...k...'];
+function drawPix(c,rows,x,y){rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){const col=PAL[row[i]];if(col){c.fillStyle=col;c.fillRect(x+i,y+j,1,1)}}})}
+function R(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function B(c,x,y,w,h,col){R(c,x,y,w,h,'#4a3434');R(c,x+1,y+1,w-2,h-2,col)} // 테두리 있는 상자
+const SPR={
+  bed:{n:'침대',w:28,h:18,d:c=>{B(c,0,0,6,18,'#a8703f');R(c,1,1,4,2,'#c98b55');B(c,4,8,24,10,'#a8703f');B(c,10,6,18,9,'#ff8fb1');R(c,11,7,16,1,'#ffb3c8');R(c,15,8,1,6,'#ff6f9a');R(c,21,8,1,6,'#ff6f9a');B(c,5,5,7,5,'#fff');R(c,6,6,5,1,'#f1e8ee')}},
+  sofa:{n:'소파',w:26,h:15,d:c=>{B(c,2,0,22,9,'#7ec8ff');R(c,3,1,20,1,'#b5e0ff');B(c,0,4,5,10,'#5aa9e6');B(c,21,4,5,10,'#5aa9e6');B(c,4,8,18,6,'#9dd6ff');R(c,13,9,1,4,'#5aa9e6');R(c,1,14,2,1,'#4a3434');R(c,23,14,2,1,'#4a3434');drawPix(c,HEART,6,2)}},
+  table:{n:'테이블',w:18,h:12,d:c=>{B(c,2,4,3,8,'#a8703f');B(c,13,4,3,8,'#a8703f');B(c,0,2,18,4,'#c98b55');R(c,1,3,16,1,'#e0a874');B(c,7,0,4,3,'#fff')}},
+  plant:{n:'화분',w:12,h:18,d:c=>{B(c,3,0,6,6,'#5cb85c');B(c,0,3,6,6,'#4caf50');B(c,6,3,6,6,'#43a047');R(c,4,5,4,4,'#66bb6a');B(c,2,10,8,8,'#d9814a');R(c,3,11,6,1,'#f0a070')}},
+  lamp:{n:'스탠드',w:10,h:22,d:c=>{B(c,0,0,10,7,'#ffe066');R(c,1,1,8,1,'#fff3b0');R(c,4,7,2,12,'#4a3434');B(c,1,19,8,3,'#8d6e63')}},
+  rug:{n:'러그',w:34,h:10,floor:1,d:c=>{for(let j=0;j<10;j++){const t=(j-4.5)/5,hw=Math.round(17*Math.sqrt(Math.max(0,1-t*t)));R(c,17-hw,j,hw*2,1,'#ff9fbb');if(hw>3)R(c,19-hw,j,hw*2-4,1,j%3?'#ffd3e1':'#ffc2d4')}drawPix(c,HEART,14,2)}},
+  shelf:{n:'책장',w:16,h:24,d:c=>{B(c,0,0,16,24,'#a8703f');R(c,1,1,14,22,'#6d4126');R(c,1,8,14,1,'#a8703f');R(c,1,16,14,1,'#a8703f');[['#e57373',2,3],['#64b5f6',4,2],['#ffd54f',6,3],['#81c784',9,2],['#ba68c8',11,3]].forEach(([col,x,w],i)=>{R(c,x,2+i%2,w-1,6-i%2,col);R(c,x+1,10+i%2,w-1,6-i%2,col)});B(c,3,18,4,5,'#d9814a');R(c,4,17,2,2,'#4caf50');R(c,10,19,4,4,'#fff4dc')}},
+  tv:{n:'TV',w:20,h:17,d:c=>{B(c,0,0,20,13,'#3a3a3a');R(c,2,2,16,9,'#8fd3ff');R(c,2,8,16,3,'#6fbf73');drawPix(c,HEART,7,3);R(c,8,13,4,2,'#555');B(c,4,15,12,2,'#555')}},
+  frame:{n:'액자',w:14,h:12,d:c=>{B(c,0,0,14,12,'#c98b55');R(c,2,2,10,8,'#fff4dc');drawPix(c,HEART,4,3)}},
+  cake:{n:'케이크',w:10,h:11,d:c=>{R(c,4,0,2,1,'#ffb000');R(c,4,1,2,3,'#ff8fb1');B(c,0,4,10,6,'#fff4dc');R(c,1,5,8,1,'#ff8fb1');R(c,0,10,10,1,'#cfc4c8')}},
+  heart:{n:'하트쿠션',w:7,h:6,d:c=>drawPix(c,HEART,0,0)}
+};
+function toImg(w,h,draw){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'));return cv.toDataURL()}
+const ICON=Object.fromEntries(Object.entries(SPR).map(([t,s])=>[t,toImg(s.w,s.h,s.d)]));
+const CHIMG=Object.fromEntries(['m','f'].map(k=>[k,toImg(16,CH[k].length,c=>drawPix(c,CH[k],0,0))]));
+// 방 배경: 하트 벽지 + 창문 + 소실점으로 모이는 마루 (한 번만 그림)
+const BG=document.createElement('canvas');BG.width=RW;BG.height=RH;
+(c=>{
+  R(c,0,0,RW,WALL,'#ffe6ee');
+  for(let y=3,r=0;y<WALL-8;y+=10,r++)for(let x=3+(r%2)*8;x<RW;x+=16){R(c,x,y,1,1,'#ffc2d4');R(c,x+2,y,1,1,'#ffc2d4');R(c,x,y+1,3,1,'#ffc2d4');R(c,x+1,y+2,1,1,'#ffc2d4')}
+  R(c,40,3,48,3,'#ff6f9a');B(c,44,6,40,26,'#fff');R(c,46,8,36,22,'#9fdcff');R(c,46,22,36,8,'#c9ecff');R(c,63,8,2,22,'#fff');R(c,46,18,36,1,'#fff');
+  R(c,50,12,8,2,'#fff');R(c,52,11,4,1,'#fff');R(c,70,13,7,2,'#fff');R(c,72,12,3,1,'#fff');
+  R(c,40,6,5,28,'#ff8fb1');R(c,83,6,5,28,'#ff8fb1');R(c,41,6,1,28,'#ffb3c8');R(c,84,6,1,28,'#ffb3c8');
+  R(c,0,WALL-3,RW,3,'#c98b55');R(c,0,WALL-3,RW,1,'#e0a874');
+  const id=c.getImageData(0,WALL,RW,RH-WALL),A=[227,174,125],Bc=[214,157,105],S=[160,104,62];
+  for(let y=0;y<RH-WALL;y++)for(let x=0;x<RW;x++){
+    const v=(x-RW/2)/(y+40)*6,fl=Math.floor(v),col=v-fl<.08?S:fl&1?A:Bc,k=.84+.16*y/(RH-WALL),o=(y*RW+x)*4;
+    id.data[o]=col[0]*k;id.data[o+1]=col[1]*k;id.data[o+2]=col[2]*k;id.data[o+3]=255;
+  }
+  c.putImageData(id,0,WALL);
+})(BG.getContext('2d'));
+const ROOMKEY='couple.room';
+const ROOM0={items:[{id:'i1',t:'rug',x:65,y:95},{id:'i2',t:'bed',x:20,y:64},{id:'i3',t:'plant',x:116,y:60},{id:'i4',t:'frame',x:104,y:26},{id:'i5',t:'heart',x:64,y:84}],m:{x:54,y:88},f:{x:76,y:88}};
+// 서버에서 온 배치는 믿지 않음: 아는 가구만, 좌표는 방 안으로
+function cleanRoom(r){
+  if(!r||typeof r!=='object')return null;
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
+  const pos=(o,d)=>({x:cl(o?.x??d.x,0,RW),y:cl(o?.y??d.y,0,RH)});
+  return{items:(Array.isArray(r.items)?r.items:[]).filter(i=>SPR.hasOwnProperty(i?.t)).slice(0,60).map((i,n)=>({id:String(i.id??'i'+n).slice(0,20),t:i.t,x:cl(i.x,0,RW),y:cl(i.y,0,RH)})),m:pos(r.m,ROOM0.m),f:pos(r.f,ROOM0.f),
+    title:str(r.title,20),names:{m:str(r.names?.m,10),f:str(r.names?.f,10)}};
+}
+function str(v,n){return typeof v==='string'?v.trim().slice(0,n):''}
+// 방 제목·애칭은 방과 함께 동기화됨. 화면에 넣을 땐 항상 이 함수로 (이스케이프 포함)
+function nick(k){return esc(room.names?.[k]||P[k].name)}
+console.assert(cleanRoom({items:[{t:'bed',x:999,y:-5},{t:'__proto__'},{t:'nope'}]}).items.length===1&&cleanRoom({items:[{t:'bed',x:999,y:-5}]}).items[0].x===RW,'cleanRoom');
+const P={m:{name:'남자친구',color:'#4a8ff0',svg:`<img class="px" src="${CHIMG.m}" alt="">`},f:{name:'여자친구',color:'#ff6f9a',svg:`<img class="px" src="${CHIMG.f}" alt="">`}};
+const KEY='couple.events.v1',CODEKEY='couple.code';
+// 공개용 키: 표에는 직접 접근 못 하고, 커플 코드를 받는 함수만 부를 수 있음
+const SB='https://yidwivluaqeczfugfwyl.supabase.co/rest/v1/rpc/',PK='sb_publishable_FsXIYfsia7n51gr3pnFGrQ_Gx3lQJWb';
+const app=document.getElementById('app');
+let events=load(),who=null,view=new Date(),sel=today(),code=localStorage.getItem(CODEKEY),syncing=false,again=false,page=null;
+const PROFKEY='couple.profile';
+let prof=(()=>{try{return JSON.parse(localStorage.getItem(PROFKEY))||{}}catch{return{}}})();
+prof.m=prof.m||{};prof.f=prof.f||{};
+let room=cleanRoom((()=>{try{return JSON.parse(localStorage.getItem(ROOMKEY))}catch{}})())||structuredClone(ROOM0);
+let roomDirty=localStorage.getItem(ROOMKEY+'.p')==='1',deco=false,editNames=false,selId=null,drag=null,frame=0;
+function saveRoom(){roomDirty=true;try{localStorage.setItem(ROOMKEY,JSON.stringify(room));localStorage.setItem(ROOMKEY+'.p','1')}catch{}}
+// 바닥 물건(러그)이 먼저, 나머지는 발 위치(y)가 위쪽인 것부터 → 앞에 있는 게 위에 그려짐
+function ents(){
+  const es=room.items.map(i=>({...SPR[i.t],...i,o:i}));
+  for(const k of['m','f'])es.push({id:k,char:1,w:16,h:CH[k].length,x:room[k].x,y:room[k].y,o:room[k]});
+  return es.sort((a,b)=>(b.floor?1:0)-(a.floor?1:0)||a.y-b.y);
+}
+function drawRoom(){
+  const cv=document.getElementById('room');if(!cv)return;
+  const c=cv.getContext('2d');c.drawImage(BG,0,0);
+  for(const e of ents()){
+    const x0=Math.round(e.x-e.w/2),y0=Math.round(e.y-e.h);
+    if(e.char){R(c,x0+3,e.y-1,10,2,'rgba(60,30,30,.18)');drawPix(c,CH[e.id],x0,y0-(!deco&&(frame+(e.id==='f'))%2?1:0))}
+    else{c.save();c.translate(x0,y0);e.d(c);c.restore()}
+    if(deco&&e.id===selId){c.strokeStyle='#ff4f86';c.setLineDash([2,1]);c.lineWidth=1;c.strokeRect(x0-.5,y0-.5,e.w+1,e.h+1);c.setLineDash([])}
+  }
+}
+function bindRoom(){
+  const cv=document.getElementById('room');if(!cv)return;
+  const pt=ev=>{const r=cv.getBoundingClientRect();return{x:(ev.clientX-r.left)*RW/r.width,y:(ev.clientY-r.top)*RH/r.height}};
+  const hit=p=>{const es=ents();for(let i=es.length-1;i>=0;i--){const e=es[i];if(p.x>=e.x-e.w/2&&p.x<=e.x+e.w/2&&p.y>=e.y-e.h&&p.y<=e.y)return e}return null};
+  cv.onpointerdown=ev=>{
+    const p=pt(ev),e=hit(p);
+    if(!deco){if(e?.char)openWho(e.id);return}
+    selId=e?.id||null;
+    const del=app.querySelector('.del');if(del)del.disabled=!room.items.some(i=>i.id===selId);
+    if(e){drag={e,dx:p.x-e.x,dy:p.y-e.y};cv.setPointerCapture(ev.pointerId)}
+    drawRoom();
+  };
+  cv.onpointermove=ev=>{
+    if(!drag)return;
+    const p=pt(ev),{e}=drag,cl=(v,a,b)=>Math.round(Math.max(a,Math.min(b,v)));
+    e.o.x=e.x=cl(p.x-drag.dx,e.w/2,RW-e.w/2);e.o.y=e.y=cl(p.y-drag.dy,e.h,RH);
+    drawRoom();
+  };
+  cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;saveRoom()}};
+  drawRoom();
+}
+function shareCode(){
+  const t=`우리 일정 앱: ${location.origin+location.pathname}\n커플 코드: ${code}`;
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else navigator.clipboard.writeText(t).then(()=>alert('앱 주소와 커플 코드를 복사했어요. 상대에게 보내 주세요.'),()=>prompt('이 내용을 복사해서 상대에게 보내 주세요',t));
+}
+function openWho(k){who=k;sel=today();view=new Date();history.pushState(1,'');render();sync()}
+setInterval(()=>{frame++;if(!deco&&!who&&!page)drawRoom()},600); // 캐릭터 통통
+
+async function rpc(fn,body){
+  const r=await fetch(SB+fn,{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(fn+' '+r.status);
+  return r.status===204?null:r.json();
+}
+// 안 올라간 일정(p)을 먼저 올리고, 서버 목록 + 아직 못 올린 것으로 교체
+async function sync(){
+  if(!code)return;
+  if(syncing){again=true;return} // 진행 중이면 끝난 뒤 한 번 더
+  syncing=true;
+  try{
+    for(const e of events.filter(e=>e.p)){
+      await rpc('couple_add',{p_code:code,p_id:e.id,p_who:e.who,p_date:e.date,p_end_date:e.end||e.date,p_time:e.time||'',p_end_time:e.endTime||'',p_text:e.text});
+      delete e.p;
+    }
+    const remote=await rpc('couple_list',{p_code:code});
+    events=remote.map(r=>({id:r.id,who:r.who,date:r.date,end:r.end_date,time:r.time,endTime:r.end_time,text:r.text})).concat(events.filter(e=>e.p));
+    save();
+    if(!deco){ // 꾸미는 중엔 방을 건드리지 않음
+      if(roomDirty){await rpc('room_set',{p_code:code,p_room:room});roomDirty=false;localStorage.setItem(ROOMKEY+'.p','0')}
+      else{const r=cleanRoom(await rpc('room_get',{p_code:code}));if(r){room=r;try{localStorage.setItem(ROOMKEY,JSON.stringify(room))}catch{}}else await rpc('room_set',{p_code:code,p_room:room})}
+    }
+    if(!deco&&document.activeElement?.tagName!=='INPUT')render(); // 입력·꾸미기 중이면 다시 그리지 않음
+  }catch(err){console.warn('sync',err)}
+  finally{syncing=false;if(again){again=false;sync()}}
+}
+function newCode(){const A='abcdefghjkmnpqrstuvwxyz23456789';return[...crypto.getRandomValues(new Uint8Array(16))].map(b=>A[b%A.length]).join('')}
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch{return[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(events))}catch{alert('저장 공간을 쓸 수 없어요. 앱을 닫으면 일정이 사라질 수 있어요.')}}
+function pad(n){return String(n).padStart(2,'0')}
+function ds(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+function today(){const t=new Date();return ds(t.getFullYear(),t.getMonth(),t.getDate())}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// 달력 칸: 앞쪽 빈칸(0) + 1..말일 + 뒤쪽 빈칸, 7의 배수
+function cells(y,m){const a=Array(new Date(y,m,1).getDay()).fill(0);for(let d=1;d<=new Date(y,m+1,0).getDate();d++)a.push(d);while(a.length%7)a.push(0);return a}
+console.assert(cells(2026,11).length===35&&cells(2026,11)[2]===1&&cells(2026,1).length===28,'cells');
+// 그날이 일정 기간 안에 있는지 (end 없는 옛 일정은 하루짜리)
+function on(e,k){return e.date<=k&&k<=(e.end||e.date)}
+function md(d){return +d.slice(5,7)+'/'+ +d.slice(8)}
+function when(e){
+  const end=e.end||e.date,s=e.time||'',t=e.endTime||'';
+  if(end!==e.date)return `${md(e.date)} ${s}\n~ ${md(end)} ${t}`.trim();
+  return t?`${s} ~ ${t}`:(s||'하루 종일');
+}
+// ── 사주: 년주는 입춘, 월주는 절기(태양 황경), 일주는 율리우스일, 시주는 일간 기준
+const GAN='甲乙丙丁戊己庚辛壬癸',GAN_K='갑을병정무기경신임계',JI='子丑寅卯辰巳午未申酉戌亥',JI_K='자축인묘진사오미신유술해';
+const GAN_E=[0,0,1,1,2,2,3,3,4,4],JI_E=[4,2,0,0,2,1,1,2,3,3,2,4];
+const EL=['목','화','토','금','수'],EL_H='木火土金水',EL_C=['#43a047','#e53935','#c49a3a','#8d8d8d','#1e88e5'];
+const TTI=['쥐','소','호랑이','토끼','용','뱀','말','양','원숭이','닭','개','돼지'];
+const DAYMASTER=['큰 나무처럼 곧고 앞장서는','꽃과 덩굴처럼 부드럽고 적응력 좋은','태양처럼 밝고 열정적인','촛불처럼 따뜻하고 섬세한','큰 산처럼 듬직하고 믿음직한','논밭처럼 포용력 있고 현실적인','바위처럼 결단력 있고 의리 있는','보석처럼 예리하고 깔끔한','바다처럼 넓고 지혜로운','이슬비처럼 차분하고 직관적인'];
+// 태양 겉보기 황경(도), Meeus 저정밀식: 오차 약 0.01° ≈ 15분
+function sunLon(ms){
+  const T=(ms/864e5+2440587.5-2451545)/36525,r=Math.PI/180;
+  const L0=280.46646+36000.76983*T+.0003032*T*T,M=(357.52911+35999.05029*T-.0001537*T*T)*r;
+  const C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M);
+  return((L0+C-.00569-.00478*Math.sin((125.04-1934.136*T)*r))%360+360)%360;
+}
+// date: 양력 'YYYY-MM-DD', time: 한국 시간 'HH:MM' 또는 '' → {year,month,day,hour?: [천간, 지지]}
+function saju(date,time){
+  const[y,mo,d]=date.split('-').map(Number),[h,mi]=time?time.split(':').map(Number):[12,0];
+  const lon=sunLon(Date.UTC(y,mo-1,d,h-9,mi));
+  const yy=y-(mo<=2&&lon>270&&lon<315?1:0); // 입춘(황경 315°) 전이면 전년도
+  const ys=((yy-4)%10+10)%10,yb=((yy-4)%12+12)%12;
+  const mi2=Math.floor(((lon-315+360)%360)/30); // 0 = 인월
+  const dn=((Date.UTC(y,mo-1,d)/864e5+2440588+49)%60+60)%60; // 0 = 갑자일
+  const p={year:[ys,yb],month:[(ys*2+2+mi2)%10,(mi2+2)%12],day:[dn%10,dn%12]};
+  if(time){const hb=Math.floor(((h*60+mi+30)%1440)/120);p.hour=[(dn%10*2+hb)%10,hb]} // 자시 23:30~01:30 (표준시 30분 보정)
+  return p;
+}
+const _s=(p,k)=>p[k]&&GAN[p[k][0]]+JI[p[k][1]];
+console.assert((p=>_s(p,'year')+_s(p,'month')+_s(p,'day')+_s(p,'hour'))(saju('2000-01-01','12:00'))==='己卯丙子戊午戊午','saju 2000');
+console.assert(_s(saju('2024-02-04','17:00'),'year')==='癸卯'&&_s(saju('2024-02-04','18:00'),'year')==='甲辰','saju 입춘');
+function elCount(p){const c=[0,0,0,0,0];for(const v of Object.values(p)){c[GAN_E[v[0]]]++;c[JI_E[v[1]]]++}return c}
+function gunghap(A,B,pa,pb){
+  const out=[],a=GAN_E[pa.day[0]],b=GAN_E[pb.day[0]],ta=pa.year[1],tb=pb.year[1];
+  if(a===b)out.push([10,`🤝 두 분 모두 ${EL[a]}(${EL_H[a]}) 기운이라 서로를 잘 이해해요`]);
+  else if((a+1)%5===b)out.push([15,`🌱 ${A} 님의 ${EL[a]} 기운이 ${B} 님의 ${EL[b]} 기운을 살려줘요 (상생)`]);
+  else if((b+1)%5===a)out.push([15,`🌱 ${B} 님의 ${EL[b]} 기운이 ${A} 님의 ${EL[a]} 기운을 살려줘요 (상생)`]);
+  else if((a+2)%5===b)out.push([-5,`⚖️ ${A} 님의 ${EL[a]} 기운이 ${B} 님의 ${EL[b]} 기운을 누르는 관계라 배려가 필요해요 (상극)`]);
+  else out.push([-5,`⚖️ ${B} 님의 ${EL[b]} 기운이 ${A} 님의 ${EL[a]} 기운을 누르는 관계라 배려가 필요해요 (상극)`]);
+  if(ta===tb)out.push([5,`🐾 같은 ${TTI[ta]}띠라 취향이 비슷해요`]);
+  else if((ta+tb)%12===1)out.push([15,`💞 ${TTI[ta]}띠와 ${TTI[tb]}띠는 찰떡궁합인 육합이에요`]);
+  else if(ta%4===tb%4)out.push([12,`✨ ${TTI[ta]}띠와 ${TTI[tb]}띠는 서로 돕는 삼합이에요`]);
+  else if(Math.abs(ta-tb)===6)out.push([-10,`⚡ ${TTI[ta]}띠와 ${TTI[tb]}띠는 부딪히기 쉬운 충이라 양보가 필요해요`]);
+  else out.push([5,`🙂 ${TTI[ta]}띠와 ${TTI[tb]}띠는 무난한 사이예요`]);
+  const ca=elCount(pa),cb=elCount(pb);
+  for(const[X,Y,cx,cy]of[[A,B,ca,cb],[B,A,cb,ca]])for(let e=0;e<5;e++)if(!cx[e]&&cy[e]>=2)out.push([8,`🧩 ${Y} 님이 ${X} 님에게 부족한 ${EL[e]}(${EL_H[e]}) 기운을 채워줘요`]);
+  return{score:Math.max(40,Math.min(99,60+out.reduce((s,x)=>s+x[0],0))),lines:out.map(x=>x[1])};
+}
+// ── 재미용 운세: 이름 + 날짜로 정해지는 난수라 하루 동안 같은 결과
+function rng(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,h|1);h^=h+Math.imul(h^h>>>7,h|61);return((h^h>>>14)>>>0)/4294967296}}
+const LUCK={
+  msg:['먼저 연락하는 쪽이 더 사랑받는 날이에요','작은 칭찬 한마디가 큰 설렘이 돼요','함께 웃을 일이 생기는 날! 사진을 많이 남겨요','사소한 말투에 예민해질 수 있어요. 한 번 더 다정하게','미뤄둔 이야기를 꺼내기 좋은 날이에요','서로의 하루를 끝까지 들어주면 운이 올라가요','깜짝 선물운이 있어요. 작은 간식도 좋아요','둘만의 비밀이 하나 생길 것 같은 날','손잡고 걷는 것만으로도 충분히 행복한 날','평소와 다른 데이트 코스가 행운을 불러요','고마웠던 일을 하나씩 말해 보세요','다른 의견도 웃으며 넘길 수 있는 날이에요','저녁 시간대 애정운이 가장 좋아요','옛날 사진을 같이 보면 사랑이 더 깊어져요','내가 먼저 양보하면 두 배로 돌아오는 날'],
+  date:['분위기 좋은 카페','한강 산책','영화관','맛집 탐방','전시회','노래방','보드게임 카페','드라이브','시장 구경','공원 피크닉','방탈출 카페','집에서 요리하기','야경 명소','서점 데이트','볼링장'],
+  food:['떡볶이','파스타','초밥','삼겹살','치킨','마라탕','빙수','커피와 케이크','국밥','햄버거','쌀국수','피자'],
+  color:[['코랄 핑크','#ff7f7f'],['하늘색','#7ec8ff'],['라벤더','#b79cff'],['민트','#6fd6b8'],['레몬 옐로','#ffe066'],['크림 화이트','#fff4dc'],['네이비','#2f3e75'],['버건디','#8c2a3c'],['올리브','#8a9a5b'],['살구색','#ffb38a']],
+  bad:['약속 시간 지각','답장 늦게 하기','휴대폰만 보기','지난 일 다시 꺼내기','충동 쇼핑','피곤할 때 날카로운 말투','계획 없이 늦게 나가기','서운한 걸 참기만 하기']
+};
+function luck(a,b,day){
+  const r=rng(a+'|'+b+'|'+day),pick=x=>x[Math.floor(r()*x.length)];
+  return{love:70+Math.floor(r()*30),msg:pick(LUCK.msg),date:pick(LUCK.date),food:pick(LUCK.food),color:pick(LUCK.color),bad:pick(LUCK.bad),num:1+Math.floor(r()*99)};
+}
+console.assert(JSON.stringify(luck('a','b','2026-12-09'))===JSON.stringify(luck('a','b','2026-12-09'))&&luck('a','b','2026-12-09').love>=70,'luck');
+console.assert(when({date:'2026-12-24',end:'2026-12-26',time:'19:00',endTime:'11:00'})==='12/24 19:00\n~ 12/26 11:00'&&when({date:'2026-12-24',time:'09:00',endTime:'10:00'})==='09:00 ~ 10:00'&&on({date:'2026-12-24',end:'2026-12-26'},'2026-12-25'),'when/on');
+
+function sub(title){app.style.setProperty('--c','#9b6bff');return`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><b>${title}</b></header>`}
+function nameInputs(){return['m','f'].map(k=>`<label>${nick(k)}<input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required></label>`).join('')}
+function renderLuck(){
+  const A=prof.m.name,B=prof.f.name,t=today();
+  let res='';
+  if(A&&B){
+    const L=luck(A,B,t);
+    res=`<section class="card fortune"><p class="date">${+t.slice(5,7)}월 ${+t.slice(8)}일 · ${esc(A)} 💕 ${esc(B)}</p>
+<div class="score">${L.love}<small>%</small></div><div class="meter"><i style="width:${L.love}%"></i></div><p class="lbl">오늘의 애정 지수</p>
+<p class="msg">“${L.msg}”</p>
+<dl><dt>행운의 데이트</dt><dd>${L.date}</dd><dt>행운의 음식</dt><dd>${L.food}</dd><dt>행운의 색</dt><dd><span class="sw" style="background:${L.color[1]}"></span>${L.color[0]}</dd><dt>행운의 숫자</dt><dd>${L.num}</dd><dt>오늘 조심할 것</dt><dd>${L.bad}</dd></dl>
+<p class="note">재미로 보는 운세예요. 내일 다시 오면 바뀌어요!</p></section>`;
+  }
+  app.innerHTML=sub('🔮 오늘의 커플 운세')+`<section class="card"><form data-form="luck">${nameInputs()}<button>운세 보기</button></form></section>`+res;
+}
+function pillars(p){
+  return`<div class="pil">${[['시','hour'],['일','day'],['월','month'],['년','year']].map(([l,k])=>{const v=p[k];
+    return`<div><small>${l}주</small>${v?`<i style="background:${EL_C[GAN_E[v[0]]]}">${GAN[v[0]]}<em>${GAN_K[v[0]]}</em></i><i style="background:${EL_C[JI_E[v[1]]]}">${JI[v[1]]}<em>${JI_K[v[1]]}</em></i>`:'<i class="na">?</i><i class="na">?</i>'}</div>`}).join('')}</div>`;
+}
+function renderSaju(){
+  const fs=['m','f'].map(k=>`<fieldset><legend>${nick(k)}</legend><input name="${k}n" value="${esc(prof[k].name||'')}" placeholder="이름" maxlength="10" required aria-label="${nick(k)} 이름">
+<label>생일(양력)<input type="date" name="${k}d" value="${esc(prof[k].birth||'')}" min="1900-01-01" max="2100-12-31" required></label>
+<label>태어난 시간<input type="time" name="${k}t" value="${esc(prof[k].time||'')}"></label></fieldset>`).join('');
+  let res='';
+  if(prof.m.birth&&prof.f.birth){
+    const A=esc(prof.m.name),B=esc(prof.f.name),pa=saju(prof.m.birth,prof.m.time),pb=saju(prof.f.birth,prof.f.time),g=gunghap(A,B,pa,pb);
+    const person=(N,p,k)=>{const c=elCount(p),dm=p.day[0];return`<section class="card"><h3 style="color:${P[k].color}">${N} 님의 사주</h3>${pillars(p)}
+<p class="dm">일간 <b style="color:${EL_C[GAN_E[dm]]}">${GAN[dm]}(${GAN_K[dm]}${EL[GAN_E[dm]]})</b> · ${TTI[p.year[1]]}띠<br>${DAYMASTER[dm]} 성향이에요.</p>
+<div class="els">${c.map((n,e)=>`<span><b style="background:${EL_C[e]};height:${8+n*12}px"></b>${EL[e]} ${n}</span>`).join('')}</div></section>`};
+    res=person(A,pa,'m')+person(B,pb,'f')+`<section class="card fortune"><p class="lbl">${A} 💕 ${B} 사주 궁합</p><div class="score">${g.score}<small>점</small></div>
+<p class="lbl">${g.score>=90?'천생연분이에요':g.score>=80?'아주 잘 맞아요':g.score>=70?'잘 맞는 편이에요':'노력하면 더 좋아지는 사이예요'}</p>
+<ul class="gh">${g.lines.map(l=>`<li>${l}</li>`).join('')}</ul>
+<p class="note">양력 생일과 한국 시간 기준으로 계산했어요(자시 23:30부터). 전통 명리 계산을 쉽게 풀어 쓴 참고용이에요.</p></section>`;
+  }
+  app.innerHTML=sub('☯️ 커플 사주 궁합')+`<section class="card"><form data-form="saju">${fs}<small class="hint">태어난 시간을 모르면 비워 두세요. 시주만 빼고 계산해요.</small><button>사주 보기</button></form></section>`+res;
+}
+
+function render(){
+  if(page==='luck')return renderLuck();
+  if(page==='saju')return renderSaju();
+  if(!who){
+    const t=today();
+    const isItem=room.items.some(i=>i.id===selId);
+    app.style.setProperty('--c','#ff6f9a');
+    app.innerHTML=`<header class="home-h"><h1>${esc(room.title||'우리 방')} 💕</h1><p>${deco?'끌어서 옮기고, 눌러서 골라요':'캐릭터를 누르면 일정이 열려요'}</p>${deco||editNames?'':'<button class="rename" data-act="rename">✏️ 이름 바꾸기</button>'}</header>
+${editNames?`<section class="card"><form data-form="names">
+<label>방 이름<input name="title" value="${esc(room.title||'')}" placeholder="우리 방" maxlength="20"></label>
+<label>🐻 애칭<input name="m" value="${esc(room.names?.m||'')}" placeholder="남자친구" maxlength="10"></label>
+<label>🐰 애칭<input name="f" value="${esc(room.names?.f||'')}" placeholder="여자친구" maxlength="10"></label>
+<div class="row2"><button type="button" data-act="rename">취소</button><button>저장</button></div></form></section>`:''}
+<div class="roomwrap"><canvas id="room" width="${RW}" height="${RH}" class="${deco?'deco':''}" role="img" aria-label="곰과 토끼가 있는 우리 방"></canvas></div>
+<div class="roomtools">${deco?`<div class="tray">${Object.entries(SPR).map(([t,s])=>`<button data-act="additem" data-t="${t}"><img src="${ICON[t]}" alt="">${s.n}</button>`).join('')}</div>
+<div class="row"><button class="del" data-act="delitem"${isItem?'':' disabled'}>🗑️ 치우기</button><button class="done" data-act="deco">✔ 다 꾸몄어요</button></div>`
+:`<button class="decobtn" data-act="deco">🛋️ 우리 방 꾸미기</button>`}</div>
+<div class="pick">${['m','f'].map(k=>`<button class="chip ${k}" data-act="pick" data-who="${k}"><img src="${CHIMG[k]}" alt=""><span>${nick(k)}<small>오늘 일정 ${events.filter(e=>e.who===k&&on(e,t)).length}개</small></span></button>`).join('')}</div>
+<div class="menu"><button data-act="page" data-p="luck"><span>🔮</span>오늘의 커플 운세</button><button data-act="page" data-p="saju"><span>☯️</span>커플 사주 궁합</button></div>
+${code?`<div class="linked"><button data-act="share" aria-label="커플 코드 다시 공유">💞 연결됨</button>·<button data-act="unlink">연결 해제</button></div>`:`<div class="link"><button class="go" data-act="link">💞 커플 연결하기</button><small>둘이 같은 코드를 쓰면 일정과 방이 함께 보여요</small></div>`}`;
+    bindRoom();
+    return;
+  }
+  const p=P[who],y=view.getFullYear(),m=view.getMonth(),t=today();
+  const mine=events.filter(e=>e.who===who);
+  const list=mine.filter(e=>on(e,sel)).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')));
+  app.style.setProperty('--c',p.color);
+  app.innerHTML=`<header class="bar"><button data-act="home" aria-label="처음으로">‹</button><span class="mini">${p.svg}</span><b>${nick(who)}의 일정</b></header>
+<section class="cal"><div class="nav"><button data-act="prev" aria-label="이전 달">◀</button><b>${y}년 ${m+1}월</b><button data-act="next" aria-label="다음 달">▶</button></div>
+<div class="grid wk">${[...'일월화수목금토'].map(d=>`<span>${d}</span>`).join('')}</div>
+<div class="grid">${cells(y,m).map((d,i)=>{if(!d)return'<span></span>';const k=ds(y,m,d),c=[HOL[k]||i%7===0?'red':i%7===6?'blue':'',k===t?'today':'',k===sel?'sel':'',mine.some(e=>on(e,k))?'has':''].join(' ');return`<button data-act="day" data-d="${k}" class="${c}"${HOL[k]?` title="${HOL[k]}"`:''}>${d}</button>`}).join('')}</div></section>
+<section class="day"><h2>${+sel.slice(5,7)}월 ${+sel.slice(8)}일${HOL[sel]?` <em>${HOL[sel]}</em>`:''}</h2>
+${list.length?`<ul>${list.map(e=>`<li><time>${esc(when(e))}</time><span>${esc(e.text)}</span><button data-act="del" data-id="${esc(e.id)}" aria-label="삭제">×</button></li>`).join('')}</ul>`:'<p class="empty">일정이 없어요</p>'}
+<form><input name="text" placeholder="일정 내용" required maxlength="100" aria-label="일정 내용">
+<label>시작<input type="date" name="d1" value="${sel}" required aria-label="시작 날짜"><input type="time" name="t1" value="00:00" aria-label="시작 시간"></label>
+<label>종료<input type="date" name="d2" value="${sel}" required aria-label="종료 날짜"><input type="time" name="t2" aria-label="종료 시간"></label>
+<button>추가</button></form></section>`;
+}
+
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='link'){
+    let c=prompt('상대에게 받은 커플 코드를 입력하세요.\n처음 연결한다면 비워두고 확인을 누르면 새 코드를 만들어요.');
+    if(c===null)return;
+    c=c.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const fresh=!c;
+    if(fresh)c=newCode();
+    else if(c.length<16){alert('코드가 올바르지 않아요. 16자리를 확인해 주세요.');return}
+    code=c;localStorage.setItem(CODEKEY,c);
+    roomDirty=false; // 상대 방이 이미 있으면 그걸 받아오고, 없을 때만 내 방을 올림
+    events.forEach(x=>x.p=1); // 이 폰에 있던 일정도 함께 올림
+    save();render();sync();
+    if(fresh)shareCode(); // 코드 칸이 숨겨지니 새 코드는 바로 상대에게 보내게 함
+    return;
+  }
+  if(a==='share'){shareCode();return}
+  if(a==='unlink'){if(!confirm('연결을 해제할까요? 이 폰에 있는 일정은 그대로 남아요.'))return;code=null;localStorage.removeItem(CODEKEY)}
+  else if(a==='rename')editNames=!editNames;
+  else if(a==='deco'){deco=!deco;selId=null;editNames=false;if(!deco)sync()}
+  else if(a==='additem'){const id='i'+Date.now().toString(36);room.items.push({id,t:b.dataset.t,x:64,y:82});selId=id;saveRoom()}
+  else if(a==='delitem'){room.items=room.items.filter(i=>i.id!==selId);selId=null;saveRoom()}
+  else if(a==='page'){page=b.dataset.p;history.pushState(1,'');scrollTo(0,0)}
+  else if(a==='pick'){who=b.dataset.who;sel=today();view=new Date();history.pushState(1,'');sync()}
+  else if(a==='home'){history.back();return}
+  else if(a==='prev'||a==='next')view=new Date(view.getFullYear(),view.getMonth()+(a==='next'?1:-1),1);
+  else if(a==='day')sel=b.dataset.d;
+  else if(a==='del'){
+    if(!confirm('이 일정을 삭제할까요?'))return;
+    const id=b.dataset.id,it=events.find(x=>x.id===id);
+    if(code&&it&&!it.p){try{await rpc('couple_del',{p_code:code,p_id:id})}catch{alert('인터넷 연결을 확인하고 다시 시도해 주세요.');return}}
+    events=events.filter(x=>x.id!==id);save();
+  }
+  render();
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const kind=e.target.dataset.form;
+  if(kind==='names'){ // 방 제목·애칭 → 방과 같이 저장·동기화
+    const g=e.target.elements;
+    room.title=str(g.title.value,20);room.names={m:str(g.m.value,10),f:str(g.f.value,10)};
+    editNames=false;saveRoom();render();sync();return;
+  }
+  if(kind){ // 운세·사주 입력 → 이 폰에만 저장
+    const g=e.target.elements;
+    for(const k of['m','f']){prof[k].name=g[k+'n'].value.trim();if(kind==='saju'){prof[k].birth=g[k+'d'].value;prof[k].time=g[k+'t'].value}}
+    try{localStorage.setItem(PROFKEY,JSON.stringify(prof))}catch{}
+    render();app.querySelector('.card:nth-of-type(2)')?.scrollIntoView({behavior:'smooth'});return;
+  }
+  const f=e.target.elements,text=f.text.value.trim();if(!text)return;
+  const d1=f.d1.value,d2=f.d2.value||d1,t1=f.t1.value,t2=f.t2.value;
+  if(d2<d1||(d2===d1&&t1&&t2&&t2<t1)){alert('종료가 시작보다 빨라요.');return}
+  if((new Date(d2)-new Date(d1))/864e5>366){alert('기간은 1년까지 설정할 수 있어요.');return}
+  events.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),who,date:d1,end:d2,time:t1,endTime:t2,text,p:1});
+  save();render();sync();
+});
+// 앱으로 돌아올 때마다 상대가 넣은 일정 불러오기
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// 휴대폰 뒤로가기 → 첫 화면
+addEventListener('popstate',()=>{who=null;page=null;render()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();sync();
+</script>
+</body>
+</html>
