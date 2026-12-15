@@ -1,0 +1,16 @@
+{
+  "name": "생산기술 오피스",
+  "short_name": "생기 오피스",
+  "description": "팀 자리 현황, 근태 일정, 회의실 예약, 이슈 보드",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c1512",
+  "theme_color": "#e8722c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
