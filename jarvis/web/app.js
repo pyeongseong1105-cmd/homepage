@@ -186,6 +186,27 @@ function setThinking(on, what) {
 }
 
 /* ---------- 오른쪽 ---------- */
+const link = (i, inner) => i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : inner;
+function renderHeadlines(h) {
+  const btn = (label) => `<div class="btnRow"><button class="ghost" type="button" data-skill="headlines" data-name="주요 소식">${label}</button></div>`;
+  if (!h || !h.updated) {
+    $("#headlines").innerHTML = head("NEWS", "주요 소식") + `<p class="empty">일론 머스크 소식과 LLM 3대 모델 소식을 아직 모으지 않았어요. 대시보드를 열면 하루 한 번 자동으로 모아요.</p>${btn("지금 모으기")}`;
+    return;
+  }
+  const stamp = esc(h.updated.slice(5, 16).replace("T", " ").replace("-", "/"));
+  const musk = (h.musk || []).map((i) => `<li><span class="grow">${link(i, `<span class="t">${esc(i.title)}</span>`)}
+      <span class="hl">${esc(i.summary)}</span><span class="m">${esc(i.source)}, ${esc(i.date)}</span></span></li>`).join("");
+  const llm = (h.llm || []).map((i) => `<article class="llm">
+      <b class="model">${esc(i.model)}</b>
+      <div>${link(i, `<span class="t">${esc(i.title)}</span>`)}
+        <p class="hl">${esc(i.summary)}</p>${i.why ? `<p class="why">${esc(i.why)}</p>` : ""}
+        <span class="m">${esc(i.source)}, ${esc(i.date)}</span></div></article>`).join("");
+  $("#headlines").innerHTML = head("NEWS", "주요 소식", `<span class="sub">${stamp}</span>`) + `
+    <h3 class="hlHead">일론 머스크</h3><ul class="list news">${musk || '<li class="empty">최근 소식이 없어요.</li>'}</ul>
+    <h3 class="hlHead">LLM 3대 모델</h3><div class="llms">${llm || '<p class="empty">최근 소식이 없어요.</p>'}</div>
+    ${btn("다시 모으기")}`;
+}
+
 function renderMarket(mk) {
   if (!mk || !mk.updated) {
     $("#market").innerHTML = head("MARKET", "시장 브리핑") + '<p class="empty">아직 브리핑이 없어요.</p><div class="btnRow"><button class="ghost" type="button" data-skill="market-brief" data-name="시장 브리핑">지금 정리</button></div>';
@@ -555,7 +576,7 @@ async function load() {
   renderToday(d.weather); renderCalendar(d.calendar); renderPlan(d.today); renderMemo(d.memos || []); renderSites(d.sites, d.health);
   renderNews(d.ai_news);
   renderHud(d.usage, d.tokens);
-  renderMarket(d.market); renderSessions(d.sessions); renderSkills(d.skills, d.last_runs); renderMail(d.mail);
+  renderHeadlines(d.headlines); renderMarket(d.market); renderSessions(d.sessions); renderSkills(d.skills, d.last_runs); renderMail(d.mail);
   speak(buildVoice(d), !voiceLines.length);
   bootData(d);
   brain.folders = folders;

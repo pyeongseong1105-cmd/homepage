@@ -216,6 +216,21 @@ body.live:not(.instant) .center { animation: fadeIn 1.6s .15s var(--ease) both; 
 .watch .up { color: var(--up); } .watch .down { color: var(--down); } .watch .flat, .watch .none { color: var(--t3); }
 .note { color: var(--t3); font-size: 11.5px; margin: 10px 0 0; }
 
+/* ---------- 주요 소식 ---------- */
+.hlHead { font-size: 12.5px; color: var(--t2); font-weight: 600; margin: 0 0 2px; }
+.hlHead:not(:first-of-type) { margin-top: 14px; }
+.list.news .t { white-space: normal; }
+.hl { display: block; color: var(--t2); font-size: 12.5px; margin: 2px 0; }
+.llms { display: grid; gap: 6px; }
+.llm { display: grid; grid-template-columns: 58px 1fr; gap: 10px; border-radius: 14px; background: var(--glass); padding: 10px 12px; }
+.llm .model { font-size: 13px; font-weight: 600; color: var(--star); }
+.llm a { text-decoration: none; }
+.llm a:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+.llm p { margin: 0; }
+.why { color: var(--t1); font-size: 12.5px; margin-top: 4px !important; }
+.why::before { content: "나한테는 "; color: var(--t3); }
+.llm .m { color: var(--t3); font-size: 11.5px; }
+
 /* ---------- 스킬 ---------- */
 .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .skills button { text-align: left; background: var(--glass); border: 1px solid var(--hair); padding: 10px 12px; cursor: pointer; border-radius: 16px; transition: background .3s, border-color .3s; }
