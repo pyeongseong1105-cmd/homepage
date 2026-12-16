@@ -44,6 +44,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .ghost{background:transparent;border:1.5px solid var(--line)}
 select,input,textarea{background:var(--panel);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;width:100%}
 .wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw)}
+@media(min-width:701px){.wrap{max-width:none;padding:0 24px}}
 header{padding:22px 0 14px}
 .hd{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
 .sub{color:var(--mute);margin-top:6px}
@@ -55,7 +56,6 @@ header{padding:22px 0 14px}
 .dot.on{background:#4ea36a}
 .top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .top .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:start}
-@media(min-width:701px){.map svg{max-height:82vh}}
 .fab{position:fixed;right:22px;bottom:22px;z-index:7;border:0;border-radius:999px;padding:14px 22px;font:inherit;font-weight:700;font-size:16px;background:var(--acc);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
 .fab:hover{filter:brightness(1.07)}
 @media(max-width:700px){.fab{display:none}}
