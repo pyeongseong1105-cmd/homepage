@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sung</title>
+<link rel="icon" href="jarvis.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="bootOrb"></div>
+  <div class="bootName">sung</div>
+  <ol class="bootLog" id="bootLog"></ol>
+</div>
+<header class="top">
+  <div class="brand">
+    <i class="emblem" aria-hidden="true"></i>
+    <span class="logo">sung</span><span class="online" id="sungState"><i></i>대기 중</span>
+  </div>
+  <form class="ask" id="ask">
+    <select id="askMode" class="askTag" aria-label="입력 종류">
+      <option value="search">Claude 검색</option>
+      <option value="code">Claude Code</option>
+    </select>
+    <input id="askInput" type="text" autocomplete="off" aria-label="Claude 검색">
+    <button type="submit" id="askBtn">검색</button>
+  </form>
+  <div class="clock"><b id="clockTime">--:--</b><span id="clockDate"></span></div>
+</header>
+<section class="result" id="askResult" hidden></section>
+
+<main class="grid">
+  <aside class="col left">
+    <section class="panel" id="today"></section>
+    <section class="panel" id="calendar"></section>
+    <section class="panel" id="plan"></section>
+    <section class="panel" id="memo"></section>
+    <section class="panel" id="sites"></section>
+  </aside>
+
+  <section class="col center">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="on" data-view="hud">Claude 사용량</button>
+      <button type="button" role="tab" data-view="news">AI 공부</button>
+      <button type="button" role="tab" data-view="memory">sung의 기억</button>
+      <button type="button" role="tab" data-view="brain">세컨드 브레인</button>
+    </div>
+    <div class="view" id="hudView">
+      <div class="stage" id="stage">
+        <canvas id="core" aria-hidden="true"></canvas>
+        <div class="coreText" id="coreText" role="img"></div>
+        <div class="callout t l" id="coTL"></div>
+        <div class="callout t r" id="coTR"></div>
+        <div class="callout b l" id="coBL"></div>
+        <div class="callout b r" id="coBR"></div>
+      </div>
+      <p class="voice" id="voice" aria-live="polite"><b>sung</b><span id="voiceText"></span><i class="caret"></i></p>
+    </div>
+    <div class="view" id="newsView" hidden></div>
+    <div class="view" id="memoryView" hidden></div>
+    <div class="view" id="brainView" hidden>
+      <div class="brainHead">
+        <p class="sub" id="brainStat"></p>
+        <input id="brainSearch" type="search" placeholder="노트 검색" aria-label="노트 검색">
+      </div>
+      <div class="brainStage">
+        <canvas id="brain" aria-label="노트 폴더별 점 지도"></canvas>
+        <div class="tip" id="tip" hidden></div>
+        <ul class="hits" id="hits" hidden></ul>
+        <article class="preview" id="preview" hidden>
+          <header><span id="previewPath"></span><button class="ghost" id="previewClose" type="button">닫기</button></header>
+          <div class="previewBody" id="previewBody"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col right">
+    <section class="panel" id="market"></section>
+    <section class="panel" id="sessions"></section>
+    <section class="panel" id="skills"></section>
+    <section class="panel" id="mail"></section>
+  </aside>
+</main>
+
+<dialog id="eventDialog">
+  <form method="dialog" id="eventForm">
+    <h3>일정 기록</h3>
+    <label>제목<input name="title" required maxlength="60" placeholder="예: AI 강의"></label>
+    <div class="two">
+      <label>날짜<input name="date" type="date" required></label>
+      <label>시간 (비우면 종일)<input name="time" type="time"></label>
+    </div>
+    <div class="two">
+      <label>길이<select name="minutes"><option value="30">30분</option><option value="60" selected>1시간</option><option value="90">1시간 30분</option><option value="120">2시간</option><option value="180">3시간</option></select></label>
+      <label>메모<input name="memo" maxlength="200" placeholder="선택"></label>
+    </div>
+    <fieldset class="repeat">
+      <label class="chk"><input type="checkbox" name="weekly" id="weekly"> 매주 반복</label>
+      <div class="repeatBody" id="repeatBody" hidden>
+        <div class="days" role="group" aria-label="반복 요일">
+          <label><input type="checkbox" name="rd" value="MO"><span>월</span></label>
+          <label><input type="checkbox" name="rd" value="TU"><span>화</span></label>
+          <label><input type="checkbox" name="rd" value="WE"><span>수</span></label>
+          <label><input type="checkbox" name="rd" value="TH"><span>목</span></label>
+          <label><input type="checkbox" name="rd" value="FR"><span>금</span></label>
+          <label><input type="checkbox" name="rd" value="SA"><span>토</span></label>
+          <label><input type="checkbox" name="rd" value="SU"><span>일</span></label>
+        </div>
+        <div class="two">
+          <label>반복 종료일<input name="until" type="date"></label>
+          <label class="chk endless"><input type="checkbox" name="forever"> 끝없이 반복</label>
+        </div>
+      </div>
+    </fieldset>
+    <p class="confirm" id="eventConfirm" hidden></p>
+    <menu>
+      <button type="button" class="ghost" id="eventCancel">취소</button>
+      <button type="submit" id="eventSubmit">다음</button>
+    </menu>
+  </form>
+</dialog>
+<script src="sky.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
