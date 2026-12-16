@@ -736,7 +736,7 @@ $('#mf').addEventListener('click',e=>{if(e.target.id==='f-all'){const cs=[...doc
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeForm()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeForm()});
 
-const newEv=(pid,d)=>openForm('events',{id:uid(),pid:pid||me||P[0].id,type:'휴가',from:d||cur,to:d||cur,memo:''},true);
+const newEv=(pid,d)=>openForm('events',{id:uid(),pid:pid||me||P[0].id,type:'휴가',from:d||today(),to:d||today(),memo:''},true);
 const newBk=(room,st)=>{const e=TIMES[Math.min(TIMES.indexOf(st)+2,TIMES.length-1)];openForm('bookings',{id:uid(),room:room||ROOMS[0],date:cur,start:st,end:e,title:'',pid:me},true)};
 document.addEventListener('click',e=>{const t=e.target;let b;
   if(b=t.closest('#map [data-pid]')){const a=AG.get(b.dataset.pid);if(a&&a.pose==='sit'&&!a.until&&!a.path.length){a.face=1;hold(a,2500,'👋',a=>{a.emo='';a.face=faceOf(PM[a.id])})}sel=sel===b.dataset.pid?null:b.dataset.pid;render();return}
@@ -781,7 +781,9 @@ let tt;const toast=(m,undo)=>{$('#tmsg').textContent=m;$('#tbtn').hidden=!undo;$
 render();
 {const w=$('#mapw');w.scrollLeft=(w.scrollWidth-w.clientWidth)/2}
 const syncMob=()=>{$('#zoom').hidden=!mob();if(!mob())$('#mapw').classList.remove('fit')};syncMob();MQ.addEventListener('change',()=>{syncMob();render()});
-setInterval(()=>{if(cur===today()&&$('#modal').hidden)render()},60000);
+/* 앱을 켜 둔 채 날이 바뀌면, 오늘을 보고 있던 화면은 새 오늘로 넘어간다 */
+let lastDay=today();
+setInterval(()=>{const t=today();if(t!==lastDay){if(cur===lastDay)cur=t;lastDay=t}if(cur===t&&$('#modal').hidden)render()},60000);
 
 /* 팀 서버 (Supabase). 표는 직접 못 건드리고 팀 코드가 맞을 때만 함수로 읽고 쓴다 */
 const SB='https://yidwivluaqeczfugfwyl.supabase.co',KEY='sb_publishable_FsXIYfsia7n51gr3pnFGrQ_Gx3lQJWb';
