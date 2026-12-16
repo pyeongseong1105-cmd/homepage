@@ -323,7 +323,7 @@ function clean(k,o){
   if(k==='bookings'){const st=okT(o.start),en=okT(o.end),d=okD(o.date);if(!st||!en||!d)return null;
     return{id,room:s(o.room,20)||ROOMS[0],date:d,start:st,end:en,title:s(o.title,80),pid:s(o.pid,10),ts}}
   if(k==='people'){if(!o.id)return null;const st=Math.floor(+o.seat);return{id:s(o.id,40),n:s(o.n,10).trim(),r:s(o.r,10).trim(),seat:st>=0&&st<MAXP?st:0,gone:!!o.gone,ts}}
-  if(k==='avatars'){if(!o.id)return null;const a=Math.floor(+o.a);return{id:o.id,a:a>=0&&a<20?a:0,nick:s(o.nick,12).trim(),mood:s(o.mood,12).trim(),mday:okD(o.mday)||'',ts}}
+  if(k==='avatars'){if(!o.id)return null;const a=Math.floor(+o.a);return{id:o.id,a:a>=0&&a<23?a:0,nick:s(o.nick,12).trim(),mood:s(o.mood,12).trim(),mday:okD(o.mday)||'',ts}}
   if(k==='words'){const d=okD(o.date),t=s(o.text,80).trim();if(!d||!t||!o.pid)return null;return{id,pid:o.pid,date:d,text:t,ts}}
   return{id,title:s(o.title,120),pid:s(o.pid,10),pri:PRI[o.pri]?o.pri:'보통',status:ST.includes(o.status)?o.status:'할 일',memo:s(o.memo,600),ts}
 }
@@ -389,7 +389,7 @@ const tw=t=>[...t].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x1100?15:8),0)+18;
 function mood(x,y,t){const w=tw(t)*.85+8;return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="${-w/2}" y="-11" width="${w}" height="22" rx="11" fill="#fff" stroke="rgba(58,42,32,.35)"/><path d="M-5 10.5 0 16 5 10.5z" fill="#fff"/><text class="moodt" text-anchor="middle" y="5">${esc(t)}</text></g>`}
 function pill(x,y,t,c){const w=tw(t);return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="${-w/2}" y="-13" width="${w}" height="26" rx="13" style="fill:${c}"/><text class="tagt" text-anchor="middle" y="5">${esc(t)}</text></g>`}
 /* 픽셀 동물: 12×14 격자. o 테두리 f 털 l 주둥이 e 눈 n 코 p 볼 s 셔츠 k 무늬 r 귀 */
-const EARS={pt:["..o......o..",".oro....oro.",".orro..orro."],rd:["............",".oo......oo.","orro....orro"],lg:["..ooo..ooo..","..oro..oro..","..oro..oro.."],hr:[".o........o.",".oro....oro.","..oro..oro.."],hat:["...oooooo...","..okkkkkko..",".okkkkkkkko."],no:["............","............","............"],fg:["............",".oooo..oooo.",".owewoowewo."],kl:[".ooo....ooo.","orrro..orrro","orrro..orrro"],mn:["...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk."],tf:["............",".....oo.....","....okko...."]};
+const EARS={pt:["..o......o..",".oro....oro.",".orro..orro."],rd:["............",".oo......oo.","orro....orro"],lg:["..ooo..ooo..","..oro..oro..","..oro..oro.."],hr:[".o........o.",".oro....oro.","..oro..oro.."],hat:["...oooooo...","..okkkkkko..",".okkkkkkkko."],no:["............","............","............"],fg:["............",".oooo..oooo.",".owewoowewo."],kl:[".ooo....ooo.","orrro..orrro","orrro..orrro"],mn:["...kkkkkk...","..kkkkkkkk..",".kkkkkkkkkk."],tf:["............",".....oo.....","....okko...."],dn:["............",".....kk.....","....kkkk...."],oc:["....oooo....","..ooffkfoo..",".ofkffffkfo."],wh:["....k..k....",".....kk.....",".....kk....."]};
 const FRONT=[".offffffffo.",".offffffffo.",".ofeffffefo.",".opfllllfpo.",".offlnnlffo."],BACK=Array(5).fill(".offffffffo.");
 const TOP="..oooooooo..",BODY=["..oooooooo..","..osssssso..",".osssssssso.",".ofssssssfo.","..oooooooo.."];
 const ANI=[
@@ -412,7 +412,10 @@ const ANI=[
  {n:'사자',e:'mn',f:'#f2c14e',l:'#fff1c9',c:'#3a2a20',k:'#b5651d',o:{0:"koffffffffok",1:"koffffffffok",2:"kofeffffefok",3:"kopfllllfpok",4:"kofflnnlffok"},ob:{0:"koffffffffok",1:"koffffffffok",2:"koffffffffok",3:"koffffffffok",4:"koffffffffok"}},
  {n:'원숭이',e:'rd',f:'#8a5a3b',l:'#f1c9a0',c:'#3a2a20',r:'#f1c9a0',o:{1:".offllllffo.",2:".ofellllefo.",3:".opllllllpo."}},
  {n:'병아리',e:'tf',f:'#f7d94c',l:'#f7d94c',c:'#f28c28',k:'#f2b33a'},
- {n:'양',e:'mn',f:'#f4e3cf',l:'#fff8ee',c:'#3a2a20',k:'#ffffff',o:{0:"koffffffffok",1:"koffffffffok"},ob:{0:"koffffffffok",1:"koffffffffok"}}];
+ {n:'양',e:'mn',f:'#f4e3cf',l:'#fff8ee',c:'#3a2a20',k:'#ffffff',o:{0:"koffffffffok",1:"koffffffffok"},ob:{0:"koffffffffok",1:"koffffffffok"}},
+ {n:'공룡',e:'dn',f:'#7cc46a',l:'#d8f0b0',c:'#3a2a20',k:'#f2a33a',ob:{1:".offkffkffo.",3:".offkffkffo."}},
+ {n:'문어',e:'oc',t:".offffffffo.",f:'#f07a8a',l:'#f07a8a',c:'#a83a52',k:'#f8b4c0',ob:{1:".offkffffko.",3:".okffffkffo."}},
+ {n:'고래',e:'wh',f:'#4f8fd6',l:'#cfe6fb',c:'#2a3a5a',k:'#9fd8ff',o:{3:".opllllllpo.",4:".ollllnnllo."}}];
 /* 기본 캐릭터: 직접 고르기 전까지 쓰는 동물 */
 const DEF_ANI={p01:9,p02:10,p04:11,p13:12};
 const PX=3.3;
@@ -423,7 +426,7 @@ function spr(ai,i,face,pose='sit',blink=0){const key=[ai,i,face,pose,blink].join
   const a=ANI[ai]||ANI[0];
   let mid=(face?FRONT:BACK).map((r,j)=>((face?a.o:a.ob)||{})[j]||r);
   if(blink)mid=mid.map(r=>r.replace(/e/g,(m,x)=>r[x-1]));
-  const rows=[...EARS[a.e],TOP,...mid,...BODY,...(LEGS[pose]||[])];
+  const rows=[...EARS[a.e],a.t||TOP,...mid,...BODY,...(LEGS[pose]||[])];
   const col={o:'#3a2a20',f:a.f,l:a.l,e:'#2a1d17',n:a.c,p:'#f29a8a',s:a.s||SHIRT[(i*5+2)%SHIRT.length],k:a.k||'#2a2a2a',r:a.r||a.f,w:'#ffffff',d:'#5a4640'};
   let g=`<ellipse cx="0" cy="2" rx="17" ry="5" fill="rgba(60,30,10,.2)"/><g class="hd" shape-rendering="crispEdges">`;
   rows.forEach((row,y)=>{let x=0;while(x<12){const c=row[x];let w=1;while(x+w<12&&row[x+w]===c)w++;
