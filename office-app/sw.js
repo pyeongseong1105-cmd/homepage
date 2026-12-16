@@ -1,5 +1,5 @@
 // 생산기술 오피스 서비스 워커: 앱 화면을 저장해 두고, 새 버전이 있으면 네트워크에서 먼저 받는다.
-const C = 'office-v20';
+const C = 'office-v21';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => {

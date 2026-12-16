@@ -520,7 +520,7 @@ function scene(){
   // 방 이름표
   const rl=[];
   const nowM=new Date().getHours()*60+new Date().getMinutes();
-  rl.push([7.7,.1,'🚪 출입구',0,1.2],[19.4,.35,'🍪 간식',0,.9],[23.25,.35,'☕ 커피',0,.9]);
+  rl.push([7.7,.1,'🚪 출입구',0,1.2]);
   [['대회의실',5.3,13.6]].forEach(([r,x,y])=>{const bs=store.bookings.filter(b=>b.room===r&&b.date===cur);
     const on=cur===today()&&bs.find(b=>tmin(b.start)<=nowM&&tmin(b.end)>nowM);
     rl.push([x,y,on?`${r} · 회의 중`:`${r} · 예약 ${bs.length}건`,on])});
