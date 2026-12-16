@@ -24,8 +24,8 @@
 --acc:light-dark(#e8722c,#f39a5a);--stage:light-dark(#f7d9c2,#2b1f1a);
 --floor:light-dark(#eab084,#6e4a33);--plank:light-dark(#d99c6e,#5e3e2a);--rug:light-dark(#f6e4d0,#4e3a2e);
 --wall:light-dark(#f8e6d4,#3f2f27);--wall-t:light-dark(#fff4e9,#57433a);--wall-d:light-dark(#ecd2bb,#33261f);
---desk:light-dark(#fbf3ea,#b8a593);--desk-l:light-dark(#ecdac6,#94826f);--desk-r:light-dark(#dfc6ad,#7d6c5b);
---chair:light-dark(#f08a3e,#e07a35);--chair-l:light-dark(#d9702a,#b85f24);--chair-r:light-dark(#c4621f,#a2531f);
+--desk:light-dark(#ffffff,#ecebe8);--desk-l:light-dark(#ebebeb,#cfcdc9);--desk-r:light-dark(#dcdcdc,#bab8b3);
+--chair:light-dark(#3a3a40,#45454c);--chair-l:light-dark(#26262b,#2f2f35);--chair-r:light-dark(#1c1c20,#24242a);
 --mon:light-dark(#727782,#5c616b);--mon-l:light-dark(#4d525c,#3d4149);
 --wood:light-dark(#e79c5c,#a8683a);--wood-l:light-dark(#d4864a,#8f562e);--wood-r:light-dark(#c0743c,#7a4826);
 --glass:light-dark(#cdeaf1,#7fa9b5);--leaf:light-dark(#6aa84f,#4f8a3c);--leaf2:light-dark(#8cc46b,#6aa64f);--skin:#f6d0b1}
@@ -468,20 +468,28 @@ function scene(){
   const objs=[],tags=[];
   let base=flat(0,0,27,14,'floor');
   for(let y=.8;y<14;y+=.8)base+=`<line class="plank" x1="${pj(0,y)[0]}" y1="${pj(0,y)[1]}" x2="${pj(27,y)[0]}" y2="${pj(27,y)[1]}"/>`;
-  base+=flat(.4,3.8,25.9,5.6,'rug')+flat(12.6,9.9,10,3.6,'rug');
   base+=flat(2.1,.25,5.1,3.35,'rf')+flat(12.1,.25,5.1,3.35,'rf')+flat(1,9.8,8.6,3.8,'rf');
   // 벽, 창문, 액자
   base+=box(0,-.35,27,.35,3.4,0,'wall')+box(-.35,-.35,.35,14.35,3.4,0,'wall');
   const S={...SEA[seasonOf(cur)]};if(cur===today()&&(nowMin()>=1080||nowMin()<420)){S.sky='#2c3b63';S.sun=0;S.moon=1}base+=seasonFloor(S);
-  base+=`<polygon points="${pts([[7.3,0,0],[8.1,0,0],[8.1,0,2.2],[7.3,0,2.2]])}" fill="#9a6a45" stroke="#6b4630" stroke-width="2"/><circle cx="${pj(7.95,0,1.1)[0]}" cy="${pj(7.95,0,1.1)[1]}" r="2.5" fill="#ffd34d"/>`;
+  // 출입구: 유리 양문 + 바닥 매트
+  base+=flat(7.25,.02,.9,.75,'mat')+`<polygon points="${pts([[7.2,0,0],[8.2,0,0],[8.2,0,2.45],[7.2,0,2.45]])}" fill="#3a3a40"/>`;
+  [[7.27,7.68],[7.72,8.13]].forEach(([a,b])=>base+=`<polygon points="${pts([[a,0,.05],[b,0,.05],[b,0,2.35],[a,0,2.35]])}" fill="var(--glass)" opacity=".85"/><polyline points="${pts([[a+.06,0,1.6],[a+.06,0,2.2]])}" stroke="#fff" stroke-width="2" opacity=".7"/>`);
+  base+=`<polyline points="${pts([[7.62,0,.9],[7.62,0,1.4]])}" stroke="#c9c9c9" stroke-width="3"/><polyline points="${pts([[7.78,0,.9],[7.78,0,1.4]])}" stroke="#c9c9c9" stroke-width="3"/>`;
   base+=`<polygon points="${pts([[0,11.7,0],[0,12.7,0],[0,12.7,2.1],[0,11.7,2.1]])}" fill="#7fb3d5" stroke="#5a86a6" stroke-width="2"/><text x="${pj(0,12.2,2.5)[0]}" y="${pj(0,12.2,2.5)[1]+5}" text-anchor="middle" font-size="14">🚻</text>`;
   [[2,5.6],[7.6,11.2]].forEach(([a,b],k)=>{base+=seasonWin(a,b,k,S)+`<polygon class="win" style="fill:none" points="${pts([[0,a,1],[0,b,1],[0,b,2.7],[0,a,2.7]])}"/><polyline class="mul" points="${pts([[0,(a+b)/2,1],[0,(a+b)/2,2.7]])}"/>`});
-  [[19.2,1.6],[21,1.9]].forEach(([x,z])=>base+=`<polygon class="frame" points="${pts([[x,0,z],[x+1.1,0,z],[x+1.1,0,z+.8],[x,0,z+.8]])}"/>`);
   // 책장, 수납장
   let sh=box(8.2,0,3.4,.7,2.4,0,'wood');
   ['#7fb3d5','#f6d28b','#e58e8e','#9ccf9a','#b9a6dd','#f3a35f','#f4efe8'].forEach((c,i)=>{[.35,1.35].forEach((z,j)=>{const x=8.4+((i*3+j*2)%7)*.44;sh+=`<polygon points="${pts([[x,.71,z],[x+.32,.71,z],[x+.32,.71,z+.7],[x,.71,z+.7]])}" style="fill:${c}"/>`})});
   objs.push({k:9.9,s:sh});
-  objs.push({k:22,s:box(18,0,7.4,.7,1.1,0,'wood')+box(18.4,.15,.5,.4,.12,1.1,'desk')+box(22.9,.12,.75,.45,.75,1.1,'mon')+`<circle cx="${pj(23.27,.57,1.55)[0]}" cy="${pj(23.27,.57,1.55)[1]}" r="2" fill="#e0453a"/><text x="${pj(23.3,.3,2.3)[0]}" y="${pj(23.3,.3,2.3)[1]}" text-anchor="middle" font-size="15">☕</text>`+`<circle cx="${pj(18.65,.35,1.75)[0]}" cy="${pj(18.65,.35,1.75)[1]}" r="11" class="lamp"/>`});
+  // 탕비 코너: 흰 카운터 위에 과자와 커피머신
+  {let g=box(18,0,7.4,.7,1.1,0,'desk');
+   [[18.5,'#e0453a'],[18.95,'#f2c14e'],[19.4,'#5aa0e6'],[19.85,'#9ccf9a'],[20.3,'#f08a3e']].forEach(([x,c],i)=>g+=`<g style="--c:${c}">${box(x,.18,.36,.3,.38+(i%2)*.12,1.1,'snk')}</g>`);
+   g+=box(20.9,.15,.9,.42,.14,1.1,'desk')+[[21.1,'#c98a4a'],[21.35,'#8a5a3b'],[21.6,'#e8b26a']].map(([x,c])=>`<circle cx="${pj(x,.36,1.3)[0]}" cy="${pj(x,.36,1.3)[1]}" r="3.2" fill="${c}"/>`).join('');
+   g+=box(22.75,.08,1,.56,1.05,1.1,'cm')+box(22.95,.5,.6,.16,.18,1.45,'cm2');
+   const[cx,cy]=pj(23.25,.66,1.25);g+=`<rect x="${cx-3.5}" y="${cy-6}" width="7" height="7" rx="1.5" fill="#fff"/><circle cx="${pj(23.6,.64,1.95)[0]}" cy="${pj(23.6,.64,1.95)[1]}" r="1.8" fill="#5bd16b"/>`;
+   g+=box(24.2,.18,.5,.35,.55,1.1,'desk');
+   objs.push({k:22,s:g})}
   ROOMG.forEach(r=>glassRoom(r[0],r[1],r[2],r[3],objs,r[4]));
   // 회의 테이블
   objs.push({k:5.3+11.7,s:box(2.8,11,5,1.4,.75,0,'desk')});
@@ -506,14 +514,15 @@ function scene(){
   // 방 이름표
   const rl=[];
   const nowM=new Date().getHours()*60+new Date().getMinutes();
+  rl.push([7.7,.1,'🚪 출입구',0,1.2],[19.4,.35,'🍪 간식',0,.9],[23.25,.35,'☕ 커피',0,.9]);
   [['대회의실',5.3,13.6]].forEach(([r,x,y])=>{const bs=store.bookings.filter(b=>b.room===r&&b.date===cur);
     const on=cur===today()&&bs.find(b=>tmin(b.start)<=nowM&&tmin(b.end)>nowM);
     rl.push([x,y,on?`${r} · 회의 중`:`${r} · 예약 ${bs.length}건`,on])});
-  const labels=rl.map(([x,y,t,on])=>{const[a,b]=pj(x,y,2.1);return pill(a,b-16,t,on?'#d6453d':'rgba(58,42,32,.55)')}).join('');
+  const labels=rl.map(([x,y,t,on,z])=>{const[a,b]=pj(x,y,z?2.1+z:2.1);return pill(a,b-16,t,on?'#d6453d':'rgba(58,42,32,.55)')}).join('');
   return base+'<g id="stage">'+objs.map(o=>`<g data-k="${o.k}">${o.s}</g>`).join('')+'</g>'+labels+'<g id="tagl">'+tags.join('')+'</g>'}
 /* ── 움직이는 캐릭터: 출근·퇴근·커피·화장실·수다 ── */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ENT=[7.7,.25],WC=[.75,12.25],COF=[23.25,1.25];
+const ENT=[7.7,.25],WC=[.75,12.25],COF=[23.25,1.25],SNK=[19.75,1.25];
 const SC=1.45,AG=new Map();let agDay='',agT0=0,STK=[],GRID=null;const GW=54,GH=28;
 const faceOf=p=>p.id===me?1:p.face;
 function mkGrid(){const g=new Uint8Array(GW*GH),R=[[-1,-1,1.5,16],[-1,-1,29,1.2],[18,0,7.4,.7],[8.2,0,3.4,.7],[2.8,11,5,1.4]];
@@ -533,19 +542,20 @@ function route(a,b){GRID=GRID||mkGrid();const S=freeNear(cellOf(a)),E=freeNear(c
   const ps=cs.map(c=>[(c%GW)*.5+.25,Math.floor(c/GW)*.5+.25]);
   const out=ps.filter((p,k)=>{const u=ps[k-1],v=ps[k+1];return!u||!v||!((u[0]===p[0]&&v[0]===p[0])||(u[1]===p[1]&&v[1]===p[1]))});
   out.push(b);return out}
-function newAg(p){return{id:p.id,x:p.cx,y:p.cy,face:faceOf(p),pose:'sit',path:[],emo:'',until:0,after:null,then:null,hidden:false,leaving:false,next:performance.now()+4e3+Math.random()*4e4}}
+function newAg(p){return{id:p.id,x:p.cx,y:p.cy,face:faceOf(p),pose:'sit',path:[],emo:'',until:0,after:null,then:null,hidden:false,leaving:false,next:performance.now()+3e4+Math.random()*1.5e5}}
 function go(a,to,then){a.path=route([a.x,a.y],to);a.pose='walk';a.then=then}
 function hold(a,ms,emo,then){a.emo=emo;a.until=performance.now()+ms;a.after=then}
 function home(a,emo=''){const p=PM[a.id];if(!p){AG.delete(a.id);return}
-  go(a,[p.cx,p.cy],a=>{a.pose='sit';a.face=faceOf(p);a.emo='';a.next=performance.now()+3e4+Math.random()*7e4;if(emo)hold(a,5e3,emo,a=>a.emo='')})}
+  go(a,[p.cx,p.cy],a=>{a.pose='sit';a.face=faceOf(p);a.emo='';a.next=performance.now()+1.5e5+Math.random()*2.5e5;if(emo)hold(a,5e3,emo,a=>a.emo='')})}
 function leave(a){a.leaving=true;a.hidden=false;a.until=0;a.after=null;a.emo='👋';go(a,ENT,a=>{AG.delete(a.id);renderMap()})}
 function idea(a,now){const r=Math.random(),p=PM[a.id];if(!p)return;
-  if(r<.35)go(a,COF,a=>{a.face=0;hold(a,5e3,'☕',a=>home(a,'☕'))});
+  if(r<.22)go(a,COF,a=>{a.face=0;hold(a,5e3,'☕',a=>home(a,'☕'))});
+  else if(r<.35)go(a,SNK,a=>{a.face=0;hold(a,4e3,'🍪',a=>home(a,'🍪'))});
   else if(r<.55)go(a,WC,a=>{a.hidden=true;hold(a,1e4+Math.random()*1.5e4,'',a=>{a.hidden=false;home(a)})});
   else if(r<.8){const bs=[...AG.values()].filter(b=>b!==a&&b.pose==='sit'&&!b.path.length&&!b.until&&!b.hidden);const b=bs[Math.floor(Math.random()*bs.length)];
     if(!b){a.next=now+2e4;return}
     go(a,[b.x+(b.x>25?-.7:.7),b.y],a=>{a.face=1;b.emo='💬';hold(a,6e3,'💬',a=>{if(b.emo==='💬')b.emo='';home(a)})})}
-  else{a.pose='stand';a.face=1;hold(a,3e3,'🙆',a=>{a.pose='sit';a.face=faceOf(p);a.emo='';a.next=performance.now()+4e4+Math.random()*6e4})}}
+  else{a.pose='stand';a.face=1;hold(a,3e3,'🙆',a=>{a.pose='sit';a.face=faceOf(p);a.emo='';a.next=performance.now()+1.5e5+Math.random()*2.5e5})}}
 function draw(a,t){const p=PM[a.id];if(!p||!a.el||!a.el.isConnected||AG.get(a.id)!==a)return;const sit=a.pose==='sit',[x,y]=pj(a.x,a.y,sit?.45:0);
   const wf=a.pose==='walk'?(Math.floor(t/160)%2?'w1':'w2'):sit?'sit':'stand',ai=aniOf(p.id,p.seat);
   const bl=(t+p.seat*977)%4300<150?1:0,key=wf+a.face+bl+'|'+ai;
@@ -577,7 +587,7 @@ function tick(t){requestAnimationFrame(tick);const dt=Math.min(.25,(t-(lastT||t)
     if(a.path.length){const[tx,ty]=a.path[0],dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy),s=2.4*dt;if(d>.01)a.face=dx+dy>0?1:0;
       if(d<=s){a.x=tx;a.y=ty;a.path.shift();if(!a.path.length){a.pose='stand';const f=a.then;a.then=null;f&&f(a)}}else{a.x+=dx/d*s;a.y+=dy/d*s}}
     else if(a.until&&t>=a.until){a.until=0;const f=a.after;a.after=null;f&&f(a)}
-    else if(isT&&!RM&&a.pose==='sit'&&!a.leaving&&t>a.next&&walking<4){walking++;a.next=t+6e4;idea(a,t)}
+    else if(isT&&!RM&&a.pose==='sit'&&!a.leaving&&t>a.next&&walking<2){walking++;a.next=t+6e4;idea(a,t)}
     draw(a,t)})}
 requestAnimationFrame(tick);
 function tagIn(p,pr,o){const ev=pr.ev,lab=pr.off&&!pr.ot?'':ev?evLab(ev).replace(/^오[전후]/,''):'',mo=moodOf(p.id);
@@ -592,7 +602,7 @@ function renderMap(){
   .wall.l,.wall.r{fill:var(--wall)}.wall.t{fill:var(--wall-t)}.win{fill:var(--glass);stroke:var(--wood);stroke-width:5;stroke-linejoin:round}.mul{stroke:var(--wood);stroke-width:4;fill:none}.frame{fill:var(--wood);stroke:var(--wall-t);stroke-width:5}
   .desk.t{fill:var(--desk)}.desk.l{fill:var(--desk-l)}.desk.r{fill:var(--desk-r)}.chair.t{fill:var(--chair)}.chair.l{fill:var(--chair-l)}.chair.r{fill:var(--chair-r)}
   .mon.t,.mon.r{fill:var(--mon)}.mon.l{fill:var(--mon-l)}.wood.t{fill:var(--wood)}.wood.l{fill:var(--wood-l)}.wood.r{fill:var(--wood-r)}.pot.t{fill:var(--desk)}.pot.l{fill:var(--desk-l)}.pot.r{fill:var(--desk-r)}
-  .gl{fill:var(--glass);opacity:.28}.gl.t{opacity:.7}.leaf{fill:var(--leaf)}.leaf2{fill:var(--leaf2)}.lamp{fill:#ffd88a}
+  .gl{fill:var(--glass);opacity:.28}.gl.t{opacity:.7}.leaf{fill:var(--leaf)}.leaf2{fill:var(--leaf2)}.lamp{fill:#ffd88a}.snk.t{fill:var(--c)}.snk.l{fill:var(--c);filter:brightness(.85)}.snk.r{fill:var(--c);filter:brightness(.72)}.cm.t{fill:#4a4a52}.cm.l{fill:#2c2c32}.cm.r{fill:#1f1f24}.cm2.t,.cm2.l,.cm2.r{fill:#9a9aa3}.mat{fill:#55555c;opacity:.85}
   polygon{stroke-linejoin:round}.fall{animation:fall 6s linear infinite}@keyframes fall{from{transform:translateY(-6px)}to{transform:translateY(52px)}}@media(prefers-reduced-motion:reduce){.fall{animation:none}}
   .leaf{fill:${SEA[seasonOf(cur)].leaf}}.leaf2{fill:${SEA[seasonOf(cur)].leaf2}}</style>`+scene();mountAgents()}
 
